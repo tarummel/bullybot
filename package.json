@@ -1,0 +1,23 @@
+{
+  "name": "parrot",
+  "version": "1.0.0",
+  "description": "discord bot",
+  "main": "index.js",
+  "scripts": {
+    "test": "test",
+    "build": "tsc && node ./build/index.js",
+    "start": "node build/index.js",
+    "dev": "nodemon -e ts --watch src --exec \"tsc --incremental && node build/index.js\""
+  },
+  "author": "taylor",
+  "license": "ISC",
+  "dependencies": {
+    "discord.js": "^14.13.0",
+    "dotenv": "^16.3.1",
+    "typescript": "^5.2.2",
+    "uuid": "^9.0.1"
+  },
+  "devDependencies": {
+    "nodemon": "^3.0.1"
+  }
+}

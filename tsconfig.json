@@ -1,0 +1,22 @@
+{
+    "compilerOptions": {
+        "lib": ["es6", "esnext"],
+        "module": "CommonJS",
+        "rootDir": "./src",
+        "outDir": "./build",
+        "baseUrl": ".",
+        "removeComments": true,
+        "resolveJsonModule": true,
+        "esModuleInterop": true,
+        "forceConsistentCasingInFileNames": true,
+        "strict": true,
+        "strictNullChecks": true,
+        "skipLibCheck": true
+    },
+    "include": [
+        "**/*"
+    ],
+    "exclude": [
+        "node_modules",
+    ]
+}

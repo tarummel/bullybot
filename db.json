@@ -1,0 +1,34 @@
+{
+  "reactionRolesMessages": {
+    "1170960629713080361": {
+      "messageId": "1170960629713080361",
+      "description": "a",
+      "reactionRoles": [
+        {
+          "emoji": "🎂",
+          "roleIds": [
+            "1170856787969314846"
+          ]
+        }
+      ]
+    },
+    "1170961522680397824": {
+      "messageId": "1170961522680397824",
+      "description": "a",
+      "reactionRoles": [
+        {
+          "emoji": "🎂",
+          "roleIds": [
+            "1170856787969314846"
+          ]
+        },
+        {
+          "emoji": "😭",
+          "roleIds": [
+            "1170961280526463006"
+          ]
+        }
+      ]
+    }
+  }
+}
