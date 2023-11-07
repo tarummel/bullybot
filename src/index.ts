@@ -8,12 +8,20 @@ import db from "./dbManager";
 
 const RETRY_DELAY = 1000 * 15;
 
+const twitterRegex = /(https?:\/\/)?(twitter|x)\.com\/[a-zA-Z0-9_]{1,15}\/status\/[0-9]{19}/g;
+
+function fixTwitterLink(url: string): string {
+    const index = url.indexOf(".com/")
+    return "https://fxtwitter" + url.slice(index);
+}
+
 const client = new Client({
     intents: [
         GatewayIntentBits.Guilds,
         GatewayIntentBits.GuildMessages,
         GatewayIntentBits.GuildMessageReactions,
         GatewayIntentBits.DirectMessages,
+        GatewayIntentBits.MessageContent,
     ],
     partials: [
         Partials.Message,
@@ -36,6 +44,27 @@ client.once("ready", async () => {
 client.on("guildCreate", async (guild) => {
     console.log("Adding commands to new guild ID:", guild.id);
     await deployCommands({ guildId: guild.id });
+});
+
+client.on(Events.MessageCreate, async (message) => {
+    // ignore bot messages
+    if (message.author.id === client.user?.id) {
+        return;
+    }
+
+    if (message.partial) {
+        try {
+            await message.fetch();
+        } catch (error: unknown) {
+            console.error("Something went wrong when fetching the message:", error);
+            return;
+        }
+    }
+
+    // if twitter.com or x.com content link
+    if (twitterRegex.test(message.content)) {
+        await message.reply("Fixed the URL 4u ❤️ - " + fixTwitterLink(message.content));
+    }
 });
 
 client.on("interactionCreate", async (interaction) => {

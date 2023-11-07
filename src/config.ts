@@ -1,8 +1,8 @@
 import 'dotenv/config';
 
-const { TOKEN, CLIENT_ID } = process.env;
+const { TOKEN, APPLICATION_ID } = process.env;
 
-if (!TOKEN || !CLIENT_ID) {
+if (!TOKEN || !APPLICATION_ID) {
     const msg = "missing args";
     console.error(msg);
     throw new Error(msg);
@@ -10,5 +10,5 @@ if (!TOKEN || !CLIENT_ID) {
 
 export const config = {
     TOKEN,
-    CLIENT_ID,
+    APPLICATION_ID,
 };

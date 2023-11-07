@@ -13,7 +13,7 @@ type DeployCommandsProps = {
 export async function deployCommands({ guildId }: DeployCommandsProps) {
     try {        
         await rest.put(
-            Routes.applicationGuildCommands(config.CLIENT_ID, guildId), { body: slashCommands }
+            Routes.applicationGuildCommands(config.APPLICATION_ID, guildId), { body: slashCommands }
         );
     } catch (error: unknown) {
         console.error(error);

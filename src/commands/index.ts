@@ -3,5 +3,5 @@ import * as create_reaction_role from "./createReactionRole";
 
 export const commands = {
     ping,
-    create_reaction_role,
+    create_reaction_role
 };
