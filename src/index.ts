@@ -8,11 +8,11 @@ import db from "./dbManager";
 
 const RETRY_DELAY = 1000 * 15;
 
-const twitterRegex = /(https?:\/\/)?(twitter|x)\.com\/[a-zA-Z0-9_]{1,15}\/status\/[0-9]{19}/g;
+const twitterRegex = /(https?:\/\/)?(twitter|x)\.com\/[a-zA-Z0-9_]{1,15}\/status\/.*/g;
 
 function fixTwitterLink(url: string): string {
     const index = url.indexOf(".com/")
-    return "https://fxtwitter" + url.slice(index);
+    return "https://vxtwitter" + url.slice(index);
 }
 
 const client = new Client({
