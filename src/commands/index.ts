@@ -1,7 +1,9 @@
-import * as ping from "./ping";
 import * as create_reaction_role from "./createReactionRole";
+import * as roll from "./roll";
+import * as coinflip from "./coinflip";
 
 export const commands = {
-    ping,
-    create_reaction_role
+    create_reaction_role,
+    roll,
+    coinflip,
 };

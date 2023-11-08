@@ -1,19 +1,13 @@
-import { Client, Events, GatewayIntentBits, Partials } from "discord.js";
+import { Client, Events, GatewayIntentBits, MessageReaction, PartialMessageReaction, PartialUser, Partials, User } from "discord.js";
 import { deployCommands } from "./deployer";
 import { commands } from "./commands";
 import { modalSubmissions } from "./modalSubmits";
 import { config } from "./config";
 import db from "./dbManager";
+import { getErrorMessage } from "./helpers";
 
 
 const RETRY_DELAY = 1000 * 15;
-
-const twitterRegex = /(https?:\/\/)?(twitter|x)\.com\/[a-zA-Z0-9_]{1,15}\/status\/[0-9]{19}/g;
-
-function fixTwitterLink(url: string): string {
-    const index = url.indexOf(".com/")
-    return "https://fxtwitter" + url.slice(index);
-}
 
 const client = new Client({
     intents: [
@@ -26,10 +20,95 @@ const client = new Client({
     partials: [
         Partials.Message,
         Partials.Reaction,
+        Partials.User,
     ],
 });
 
-client.once("ready", async () => {
+// http:// and https:// are optional, twitter or x.com
+const twitterRegex = /https\/\/(twitter|x)\.com\/[a-zA-Z0-9_]{1,15}\/status\/[0-9]{19}/g;
+
+function findTwitterUrls(content: string): string[] | null {
+    return content.match(twitterRegex) || null;
+}
+
+function updateTwitterUrls(oldUrls: string[]): string[] {
+    const newUrls = [];
+    const key = "./com/";
+    for (let i = 0; i < oldUrls.length; i++) {
+        const shift = oldUrls[i].indexOf(key) + key.length;
+        newUrls.push("https://vxtwitter.com/" + oldUrls[i].slice(shift));
+    }
+    return newUrls;
+    
+}
+
+async function handleMessageReaction(type: string, reaction: MessageReaction | PartialMessageReaction, user: User | PartialUser) {
+    // sometimes Discord sends a partial which we need to check for
+    if (reaction.partial) {
+        try {
+            await reaction.fetch();
+        } catch (error: unknown) {
+            console.error("Something went wrong while fetching from PartialMessageReaction:", getErrorMessage(error));
+            return;
+        }
+    }
+
+    const reactionRoleMessage = db.getReactionRoleMessage(reaction.message.id);
+
+    // the message reacted to isn't one that we are tracking
+    if (!reactionRoleMessage) {
+        return;
+    }
+
+    if (user.partial) {
+        try {
+            await user.fetch();
+        } catch (error: unknown) {
+            console.error("Something went wrong when fetching from PartialUser:", getErrorMessage(error));
+            return;
+        }
+    }
+
+    // skip any messages sent by the bot
+    if (reaction.message.author && reaction.message.author.id === user.id) {
+        return;
+    }
+
+    if (!reaction.message.guildId) {
+        console.error("Reaction message guildId was missing");
+        return;
+    }
+
+    const guild = client.guilds.cache.get(reaction.message.guildId);
+    if (!guild) {
+        console.error("Failed to get guild using reaction.message.guildId", reaction.message.guildId)
+        return;
+    }
+
+    // get the GuildMember associated with the global Discord User profile reacting
+    const member = guild.members.cache.get(user.id);
+    if (!member) {
+        console.error("Couldn't get GuildMember from User", user.id);
+        return;
+    }
+
+    for (const reactionRole of reactionRoleMessage.reactionRoles) {
+        const { emoji, roleIds } = reactionRole;
+        if (reaction.emoji.name === emoji && roleIds.length > 0) {
+            // TODO: get and set all roles but for now we'll take the first
+            const guildRole = guild.roles.cache.find(role => role.id === roleIds[0]);
+            if (guildRole) {
+                if (type === "add") {
+                    await member.roles.add(guildRole);
+                } else {
+                    await member.roles.remove(guildRole);
+                }
+            }
+        }
+    }
+}
+
+client.once(Events.ClientReady, async () => {
     console.log("Discord bot ready");
 
     const guildIds = client.guilds.cache.map(guild => guild.id);
@@ -41,7 +120,7 @@ client.once("ready", async () => {
     }
 });
 
-client.on("guildCreate", async (guild) => {
+client.on(Events.GuildCreate, async (guild) => {
     console.log("Adding commands to new guild ID:", guild.id);
     await deployCommands({ guildId: guild.id });
 });
@@ -61,13 +140,19 @@ client.on(Events.MessageCreate, async (message) => {
         }
     }
 
-    // if twitter.com or x.com content link
-    if (twitterRegex.test(message.content)) {
-        await message.reply("Fixed the URL 4u ❤️ - " + fixTwitterLink(message.content));
+    // TODO: Remove me later
+    console.log(message.content);
+
+    // if twitter.com or x.com content link 
+    const oldTwitterUrl = findTwitterUrls(message.content);
+    if (oldTwitterUrl) {
+        const newUrl = updateTwitterUrls(oldTwitterUrl);
+        console.log(`Updating URL from ${oldTwitterUrl} to ${newUrl}`)
+        await message.reply(`Fixed the URL 4 u ❤️ - ${newUrl}`);
     }
 });
 
-client.on("interactionCreate", async (interaction) => {
+client.on(Events.InteractionCreate, async (interaction) => {
     if (interaction.isCommand()) {
         const { commandName } = interaction;
         if (commands[commandName as keyof typeof commands]) {
@@ -83,110 +168,14 @@ client.on("interactionCreate", async (interaction) => {
         }
         return;
     }
-
-    return;
 });
 
-// Event entirely used for handling adding a reaction role to a member
 client.on(Events.MessageReactionAdd, async (reaction, user) => {
-
-    if (reaction.partial) {
-        try {
-            await reaction.fetch();
-        } catch (error: unknown) {
-            console.error("Something went wrong when fetching the reaction:", error);
-            return;
-        }
-    }
-
-    const reactionRoleMessage = db.getReactionRoleMessage(reaction.message.id);
-
-    // unrelated message
-    if (!reactionRoleMessage) {
-        return;
-    }
-
-    // if the reaction came from the bot we skip
-    if (reaction.message.author && reaction.message.author.id === user.id) {
-        return;
-    }
-
-    // get the GuildMember from the global User id
-    if (!reaction.message.guildId) {
-        console.error("Reaction message guildId missing");
-        return;
-    }
-
-    const guild = client.guilds.cache.get(reaction.message.guildId);
-
-    if (!guild) {
-        console.error("Failed to get guild using reaction.message.guildId:", reaction.message.guildId)
-        return;
-    }
-
-    const member = guild.members.cache.get(user.id);
-
-    if (!member) {
-        console.error("Couldn't get GuildMember from User.id");
-        return;
-    }
-
-    for (const reactionRole of reactionRoleMessage.reactionRoles) {
-        const { emoji, roleIds } = reactionRole;
-        if (reaction.emoji.name === emoji && roleIds.length > 0) {
-            // TODO: get and set all roles but for now we'll take the first
-            const guildRole = guild.roles.cache.find(role => role.id === roleIds[0]);
-            if (guildRole) {
-                await member.roles.add(guildRole);
-            }
-        }
-    }
+    handleMessageReaction("add", reaction, user);
 });
 
-// Event entirely used for handling a reaction role removal
 client.on(Events.MessageReactionRemove, async (reaction, user) => {
-    if (reaction.partial) {
-        try {
-            await reaction.fetch();
-        } catch (error: unknown) {
-            console.error("Something went wrong when fetching the reaction:", error);
-            return;
-        }
-    }
-
-    const reactionRoleMessage = db.getReactionRoleMessage(reaction.message.id);
-
-    if (!reaction.message.guildId) {
-        console.error("Reaction message guildId missing");
-        return;
-    }
-
-    const guild = client.guilds.cache.get(reaction.message.guildId);
-
-    if (!guild) {
-        console.error("Failed to get guild using reaction.message.guildId:", reaction.message.guildId)
-        return;
-    }
-
-    const member = guild.members.cache.get(user.id);
-    if (!member) {
-        console.error("Couldn't get GuildMember from User.id");
-        return;
-    }
-
-    for (const reactionRole of reactionRoleMessage.reactionRoles) {
-        // console.log("inside iter reactionRole", reactionRole);
-        const { emoji, roleIds } = reactionRole;
-        // console.log("emoji", emoji, "roleIds", roleIds);
-        // console.log("reaction.emoji", reaction.emoji)
-        if (reaction.emoji.name === emoji && roleIds.length > 0) {
-            // TODO: get and set all roles but for now we'll take the first
-            const guildRole = guild.roles.cache.find(role => role.id === roleIds[0]);
-            if (guildRole) {
-                await member.roles.remove(guildRole);
-            }
-        }
-    }
+    handleMessageReaction("remove", reaction, user);
 });
 
 function sleep(delay: number): Promise<any> {

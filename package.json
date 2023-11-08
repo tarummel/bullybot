@@ -5,19 +5,23 @@
   "main": "index.js",
   "scripts": {
     "test": "test",
-    "build": "tsc && node ./build/index.js",
-    "start": "node build/index.js",
-    "dev": "nodemon -e ts --watch src --exec \"tsc --incremental && node build/index.js\""
+    "build": "tsc -p .",
+    "start": "npm run build -- -w"
   },
   "author": "taylor",
   "license": "ISC",
   "dependencies": {
     "discord.js": "^14.13.0",
     "dotenv": "^16.3.1",
-    "typescript": "^5.2.2",
-    "uuid": "^9.0.1"
+    "typescript": "^5.2.2"
   },
   "devDependencies": {
-    "nodemon": "^3.0.1"
+    "@babel/core": "^7.23.2",
+    "@babel/preset-env": "^7.23.2",
+    "@babel/preset-typescript": "^7.23.2",
+    "@types/jest": "^29.5.8",
+    "babel-jest": "^29.7.0",
+    "jest": "^29.7.0",
+    "ts-jest": "^29.1.1"
   }
 }

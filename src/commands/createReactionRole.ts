@@ -23,6 +23,5 @@ export async function execute(client: any, interaction: CommandInteraction) {
     // @ts-ignore
     modal.addComponents(row1, row2);
     
-    return interaction.showModal(modal);
-    // return interaction.reply({ content: [row1]});
+    await interaction.showModal(modal);
 }
