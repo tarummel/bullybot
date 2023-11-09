@@ -2,8 +2,8 @@
     "compilerOptions": {
         "lib": ["es6", "esnext"],
         "module": "CommonJS",
-        "rootDir": "./src",
-        "outDir": "./build",
+        "rootDir": "src",
+        "outDir": "build",
         "baseUrl": ".",
         "removeComments": true,
         "resolveJsonModule": true,

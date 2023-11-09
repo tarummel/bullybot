@@ -1,13 +1,14 @@
 import { Client, Events, GatewayIntentBits, MessageReaction, PartialMessageReaction, PartialUser, Partials, User } from "discord.js";
-import { deployCommands } from "./deployer";
+import { deployCommands } from "./deployCommands";
 import { commands } from "./commands";
 import { modalSubmissions } from "./modalSubmits";
 import { config } from "./config";
 import db from "./dbManager";
-import { getErrorMessage } from "./helpers";
+import { findTwitterUrls, getErrorMessage, updateTwitterUrls } from "./helpers";
 
 
 const RETRY_DELAY = 1000 * 15;
+let countdown = 10;
 
 const client = new Client({
     intents: [
@@ -24,23 +25,29 @@ const client = new Client({
     ],
 });
 
-// http:// and https:// are optional, twitter or x.com
-const twitterRegex = /https\/\/(twitter|x)\.com\/[a-zA-Z0-9_]{1,15}\/status\/[0-9]{19}/g;
-
-function findTwitterUrls(content: string): string[] | null {
-    return content.match(twitterRegex) || null;
-}
-
-function updateTwitterUrls(oldUrls: string[]): string[] {
-    const newUrls = [];
-    const key = "./com/";
-    for (let i = 0; i < oldUrls.length; i++) {
-        const shift = oldUrls[i].indexOf(key) + key.length;
-        newUrls.push("https://vxtwitter.com/" + oldUrls[i].slice(shift));
+client.on(Events.MessageCreate, async (message) => {
+    // ignore bot messages
+    if (message.author.id === client.user?.id) {
+        return;
     }
-    return newUrls;
-    
-}
+
+    if (message.partial) {
+        try {
+            await message.fetch();
+        } catch (error: unknown) {
+            console.error("Something went wrong when fetching the message:", error);
+            return;
+        }
+    }
+
+    // if twitter.com or x.com content link 
+    const oldTwitterUrls = findTwitterUrls(message.content);
+    if (oldTwitterUrls.length) {
+        const newUrls = updateTwitterUrls(oldTwitterUrls);
+        console.log(`Updating URLs from [${oldTwitterUrls}] to [${newUrls}]`);
+        await message.reply(`Fixed the URL 4 u ❤️ - ${newUrls.join(" ")}`);
+    }
+});
 
 async function handleMessageReaction(type: string, reaction: MessageReaction | PartialMessageReaction, user: User | PartialUser) {
     // sometimes Discord sends a partial which we need to check for
@@ -108,50 +115,21 @@ async function handleMessageReaction(type: string, reaction: MessageReaction | P
     }
 }
 
-client.once(Events.ClientReady, async () => {
-    console.log("Discord bot ready");
-
-    const guildIds = client.guilds.cache.map(guild => guild.id);
-
-    console.log("Refreshing commands on existing servers...");
-    for (const guildId of guildIds) {
-        console.log("Refreshed: ", guildId);
-        await deployCommands({ guildId: guildId})
-    }
+client.on(Events.MessageReactionAdd, async (reaction, user) => {
+    handleMessageReaction("add", reaction, user);
 });
 
+client.on(Events.MessageReactionRemove, async (reaction, user) => {
+    handleMessageReaction("remove", reaction, user);
+});
+
+// when initialling joining a server
 client.on(Events.GuildCreate, async (guild) => {
     console.log("Adding commands to new guild ID:", guild.id);
     await deployCommands({ guildId: guild.id });
 });
 
-client.on(Events.MessageCreate, async (message) => {
-    // ignore bot messages
-    if (message.author.id === client.user?.id) {
-        return;
-    }
-
-    if (message.partial) {
-        try {
-            await message.fetch();
-        } catch (error: unknown) {
-            console.error("Something went wrong when fetching the message:", error);
-            return;
-        }
-    }
-
-    // TODO: Remove me later
-    console.log(message.content);
-
-    // if twitter.com or x.com content link 
-    const oldTwitterUrl = findTwitterUrls(message.content);
-    if (oldTwitterUrl) {
-        const newUrl = updateTwitterUrls(oldTwitterUrl);
-        console.log(`Updating URL from ${oldTwitterUrl} to ${newUrl}`)
-        await message.reply(`Fixed the URL 4 u ❤️ - ${newUrl}`);
-    }
-});
-
+// are /commands like /tableflip
 client.on(Events.InteractionCreate, async (interaction) => {
     if (interaction.isCommand()) {
         const { commandName } = interaction;
@@ -166,35 +144,52 @@ client.on(Events.InteractionCreate, async (interaction) => {
         if (modalSubmissions[customId as keyof typeof modalSubmissions]) {
             modalSubmissions[customId as keyof typeof modalSubmissions].execute(client, interaction);
         }
-        return;
     }
-});
-
-client.on(Events.MessageReactionAdd, async (reaction, user) => {
-    handleMessageReaction("add", reaction, user);
-});
-
-client.on(Events.MessageReactionRemove, async (reaction, user) => {
-    handleMessageReaction("remove", reaction, user);
 });
 
 function sleep(delay: number): Promise<any> {
     return new Promise((resolve) => setTimeout(resolve, delay));
 }
 
-function main(): void {
-    let countdown = 10;
+function reconnect() {
+    countdown--;
+    console.warn("Destroying old session");
+    client.destroy().then(() => {
+        console.warn(`Waiting ${RETRY_DELAY / 1000}s...`);
+        sleep(RETRY_DELAY);
+        client.login(config.TOKEN)
+    });
+}
+
+client.once(Events.ClientReady, async () => {
+    console.log("Discord bot ready");
+
+    const guildIds = client.guilds.cache.map(guild => guild.id);
+    if (!guildIds) {
+        console.error("Failed to get guildIds for command refresh");
+        console.warn("Attempting to reconnect...");
+        reconnect();
+    }
+
+    console.log("Refreshing commands on existing servers...");
+    for (const guildId of guildIds) {
+        console.log("Refreshed Guild: ", guildId);
+        await deployCommands({ guildId: guildId});
+    }
+});
+
+async function main() {
     while (countdown) {
-        console.log("Starting discord bot...");
+        console.log("Starting discord bot");
 
         try {
-            client.login(config.TOKEN);
+            await client.login(config.TOKEN);
             countdown = 0;
             console.log("Shutting down...");
         } catch (error: unknown) {
-            console.error("Fatal error:", error);
+            console.error("Fatal error:", getErrorMessage(error));
             countdown -= 1;
-            console.warn("Waiting temporarily...");
+            console.warn(`Waiting ${RETRY_DELAY / 1000}s...`);
             sleep(RETRY_DELAY);
             console.log("Attempting to restart...");
         }

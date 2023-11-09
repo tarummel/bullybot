@@ -15,9 +15,9 @@ export const data = new SlashCommandBuilder()
     );
 
 export async function execute(client: any, interaction: CommandInteraction) {
-    // Typescript doesn't detect the options, maybe because they're accessed by string name?
-    // @ts-ignore
-    const maxValue = interaction.options.getNumber(MAX)?.value || DEFAULT_MAX_VALUE;
-    const result = (Math.random() * maxValue) + 1;
-    await interaction.reply(`You rolled: ${result}`);
+    // const maxValue = interaction.options.getNumber(MAX)?.value || DEFAULT_MAX_VALUE;
+    // const result = (Math.random() * maxValue) + 1;
+    // await interaction.reply(`You rolled: ${result}`);
 }
+
+export {}
