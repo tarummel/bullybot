@@ -4,7 +4,7 @@ import { commands } from "./commands";
 import { modalSubmissions } from "./modalSubmits";
 import { config } from "./config";
 import db from "./dbManager";
-import { findTwitterUrls, getErrorMessage, updateTwitterUrls } from "./helpers";
+import { getErrorMessage, replaceRedditUrls, replaceTiktokUrls, replaceTwitterUrls } from "./helpers";
 
 
 const RETRY_DELAY = 1000 * 15;
@@ -40,12 +40,15 @@ client.on(Events.MessageCreate, async (message) => {
         }
     }
 
-    // if twitter.com or x.com content link 
-    const oldTwitterUrls = findTwitterUrls(message.content);
-    if (oldTwitterUrls.length) {
-        const newUrls = updateTwitterUrls(oldTwitterUrls);
-        console.log(`Updating URLs from [${oldTwitterUrls}] to [${newUrls}]`);
-        await message.reply(`Fixed the URL 4 u ❤️ - ${newUrls.join(" ")}`);
+    // collect URLs
+    let urlsToReply: string[] = [];
+    urlsToReply = urlsToReply.concat(replaceTwitterUrls(message.content));
+    urlsToReply = urlsToReply.concat(replaceRedditUrls(message.content));
+    urlsToReply = urlsToReply.concat(replaceTiktokUrls(message.content));
+
+    if (urlsToReply.length) {
+        console.log(`Changed URL(s) to [${urlsToReply}]`);
+        await message.reply(`Fixed the URL(s) 4 u ❤️ - ${urlsToReply.join(" ")}`);
     }
 });
 

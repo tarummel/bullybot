@@ -32,6 +32,7 @@ function unpack(data: string): [string, string[]][] {
 
 // Reaction Role Modal on submit
 export async function execute(client: any, interaction: ModalSubmitInteraction) {
+    const nameInput = interaction.fields.getTextInputValue("nameInput");
     const description = interaction.fields.getTextInputValue("descriptionInput");
     const data = interaction.fields.getTextInputValue("dataInput");
 
@@ -44,15 +45,15 @@ export async function execute(client: any, interaction: ModalSubmitInteraction) 
     const wrappedDescription = "```" + description + "```";
     const message = await interaction.reply({ content: wrappedDescription, fetchReply: true });
     
-    db.addReactionRoleMessage(message.id, description, []);
+    db.addReactionRoleMessage(message.id, nameInput, description, []);
 
     for (const row of rows) {
         const [emoji, roleIds] = row;
         const messageReaction = message.react(emoji);
         db.addReactionRole(message.id, emoji, roleIds);
     }
-    
-    console.log("post add db", JSON.stringify(db));
+
+    db.save();
 
     // Promise.all([
 	// 	message.react('🍎'),

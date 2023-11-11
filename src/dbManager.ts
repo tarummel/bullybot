@@ -9,6 +9,8 @@ type Database = {
 }
 
 type ReactionRoleMessage = {
+    id: string;
+    name: string;
     messageId: string;
     description: string;
     reactionRoles: ReactionRole[];
@@ -21,10 +23,12 @@ type ReactionRole = {
 
 class dbManager {
     hasLoaded: boolean;
+    dirty: boolean;
     db: Database;
 
     constructor() {
         this.hasLoaded = false;
+        this.dirty = false;
         this.db = require("../db.json");
 
         // reaction roles are keyed by messageID under REACTION_ROLE_MESSAGES
@@ -34,14 +38,24 @@ class dbManager {
         }
     }
 
-    saveDatabase(this: any, path: string = DB_PATH) {
+    newId(this: any): string {
+        return Math.floor(Math.random() * Date.now()).toString(16);
+    }
+
+    save(this: any, path: string = DB_PATH) {
+        if (!this.dirty) {
+            console.log("No database save required.")
+            return false;
+        }
+
         console.log(`Writing database to file ${path}`);
         writeFile("./db.json", JSON.stringify(this.db, null, 2), function(error) {
             if (error) {
                 console.error("Failed to save database");
             }
         });
-        console.log("Done saving")
+        console.log("Done saving.");
+        return true;
     }
 
     getAllReactionRoleMessages(this: any) {
@@ -59,15 +73,17 @@ class dbManager {
     //     return [reactionId];
     // }
     
-    addReactionRoleMessage(this: any, messageId: string, description: string, reactionRoles: ReactionRole[]) {
+    addReactionRoleMessage(this: any, messageId: string, name: string, description: string, reactionRoles: ReactionRole[]) {
         const newReactionRoleMessage: ReactionRoleMessage = {
+            id: this.newId(),
             messageId: messageId,
+            name: name,
             description: description,
             reactionRoles: reactionRoles,
         }
 
         this.db[REACTION_ROLE_MESSAGES][messageId] = newReactionRoleMessage;
-        this.saveDatabase();
+        this.dirty = true;
         return newReactionRoleMessage;
     }
 
@@ -79,12 +95,13 @@ class dbManager {
         const copy = this.db[REACTION_ROLE_MESSAGES][messageId].reactionRoles
         copy.push(newReactionRole);
         this.db[REACTION_ROLE_MESSAGES][messageId].reactionRoles = copy;
-        this.saveDatabase();
+        this.dirty = true;
         return newReactionRole;
     }
 
     deleteReactionRoleMessage(this: any, messageId: string) {
         delete this.db[REACTION_ROLE_MESSAGES][messageId];
+        this.dirty = true;
         return true;
     }
 
@@ -93,5 +110,6 @@ class dbManager {
     //     return true;
     // }
 }
+
 const db = new dbManager();
 export default db;
