@@ -232,7 +232,7 @@ client.once(Events.ClientReady, async () => {
             
             const birthdayRole = db.getCreatedRolesByType(CreatedRoleTypes.Birthday)[0] || null;
             const hasRole = !!member.roles.cache.get(birthdayRole.id);
-            const isBirthday = bdate.getMonth() === now.getMonth() && bdate.getDay() === now.getDay() && bdate.getFullYear() === now.getFullYear();
+            const isBirthday = bdate.getMonth() === now.getMonth() && bdate.getDay() === now.getDay();
 
             // clear out old birthday havers
             if (hasRole && !isBirthday) {
