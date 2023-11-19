@@ -1,4 +1,4 @@
-import { writeFile } from 'fs';
+import { writeFile } from "fs";
 import { config } from "./config";
 
 const REACTION_ROLE_MESSAGES = "reactionRolesMessages";
@@ -7,7 +7,7 @@ const CREATED_ROLES = "createdRoles";
 const BIRTHDAYS = "birthdays";
 
 type Database = {
-    [reactionRoleMessages: string]: ReactionRoleMessage | {};
+    [reactionRoleMessages: string]: ReactionRoleMessage;
 }
 
 type ReactionRoleMessages = {
@@ -31,7 +31,7 @@ type ReactionRole = {
 
 export enum CreatedRoleTypes {
     Birthday = 1,
-};
+}
 
 type CreatedRole = {
     id: string;
@@ -68,12 +68,12 @@ class dbManager {
         this.db = require(config.DB_PATH);
 
         // Init buckets
-        for (let name of [REACTION_ROLE_MESSAGES, CREATED_ROLES, BIRTHDAYS]) {
-            if (!this.db[name]) {
-                console.log("Adding db bucket:", name);
-                this.db[name] = {};
-            }
-        }
+        // for (const name of [REACTION_ROLE_MESSAGES, CREATED_ROLES, BIRTHDAYS]) {
+        //     if (!this.db[name]) {
+        //         console.log("Adding db bucket:", name);
+        //         this.db[name] = {};
+        //     }
+        // }
     }
 
     newId(this: any): string {
@@ -82,7 +82,7 @@ class dbManager {
 
     save(this: any) {
         if (!this.dirty) {
-            console.log("No database save required.")
+            console.log("No database save required.");
             return false;
         }
 
@@ -129,7 +129,7 @@ class dbManager {
         for (const id in roles) {
             const r: CreatedRole = roles[id];
             if (r.type === filterType) {
-                filtered.push(r)
+                filtered.push(r);
             }
         }
         return filtered;
@@ -149,7 +149,7 @@ class dbManager {
             name: name,
             description: description,
             reactionRoles: reactionRoles,
-        }
+        };
 
         this.db[REACTION_ROLE_MESSAGES][messageId] = newReactionRoleMessage;
         this.dirty = true;
@@ -161,7 +161,7 @@ class dbManager {
             emoji: emoji,
             roleIds: roleIds,
         };
-        const copy = this.db[REACTION_ROLE_MESSAGES][messageId].reactionRoles
+        const copy = this.db[REACTION_ROLE_MESSAGES][messageId].reactionRoles;
         copy.push(newReactionRole);
         this.db[REACTION_ROLE_MESSAGES][messageId].reactionRoles = copy;
         this.dirty = true;

@@ -2,13 +2,13 @@ export function getErrorMessage(error: unknown): string {
     let msg;
   
     if (error instanceof Error) {
-      msg = error.message;
+        msg = error.message;
     } else if (error && typeof error === "object" && "message" in error) {
-      msg = String(error.message);
+        msg = String(error.message);
     } else if (typeof error === "string") {
-      msg = error;
+        msg = error;
     } else {
-      msg = "Something went horribly wrong.";
+        msg = "Something went horribly wrong.";
     }
   
     return msg;
@@ -27,7 +27,7 @@ export function replaceTwitterUrls(messageContent: string): string[] {
     const oldUrls = findByRegex(twitterRegex, messageContent);
     return oldUrls.map((o) => {
         const shift = o.indexOf(key) + key.length;
-        console.log("test", "https://vxtwitter.com/" + o.slice(shift))
+        console.log("test", "https://vxtwitter.com/" + o.slice(shift));
         return "https://vxtwitter.com/" + o.slice(shift);
     });
 }

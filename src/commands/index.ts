@@ -3,7 +3,7 @@ import * as create_reaction_role from "./createReactionRole";
 import * as coinflip from "./coinflip";
 import * as add_birthday from "./addBirthday";
 import * as delete_birthday from "./deleteBirthday";
-import * as create_birthday_role from "./createBirthdayRole"
+import * as create_birthday_role from "./createBirthdayRole";
 
 export const commands = {
     create_reaction_role,

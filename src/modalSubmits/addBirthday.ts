@@ -7,7 +7,7 @@ export async function execute(client: any, interaction: ModalSubmitInteraction) 
     const dateArr = bday.split("-");
 
     if (dateArr.length !== 3) {
-        console.warn(__filename, "Malformed birthdate given", dateArr.toString())
+        console.warn(__filename, "Malformed birthdate given", dateArr.toString());
         return interaction.reply("Malformed birthdate given!");
     }
 

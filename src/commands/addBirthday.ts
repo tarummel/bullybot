@@ -22,8 +22,8 @@ export async function execute(client: any, interaction: CommandInteraction) {
         .setMaxLength(10)
         .setRequired(true);
     
-    const r1 = new ActionRowBuilder().addComponents(firstNameInput)
-    const r2 = new ActionRowBuilder().addComponents(birthdayDateInput);;
+    const r1 = new ActionRowBuilder().addComponents(firstNameInput);
+    const r2 = new ActionRowBuilder().addComponents(birthdayDateInput);
 
     // @ts-ignore
     modal.addComponents(r1, r2);

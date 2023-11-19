@@ -4,8 +4,8 @@ const TIKTOK_NAME_LENGTH = 24;
 const CONTENT_ID_LENGTH = 19;
 
 // Character Sets
-const ALPHANUM_UNDERSCORE = 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789_';
-const NUMBERS = '0123456789';
+const ALPHANUM_UNDERSCORE = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789_";
+const NUMBERS = "0123456789";
 
 function randomStringFromSet(characterSet: string, length: number): string {
     let output = "";

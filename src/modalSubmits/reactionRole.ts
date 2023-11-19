@@ -1,4 +1,4 @@
-import db from '../dbManager';
+import db from "../dbManager";
 
 import { ModalSubmitInteraction } from "discord.js";
 
@@ -56,9 +56,9 @@ export async function execute(client: any, interaction: ModalSubmitInteraction) 
     db.save();
 
     // Promise.all([
-	// 	message.react('🍎'),
-	// 	message.react('🍊'),
-	// 	message.react('🍇'),
-	// ]);
+    // 	message.react('🍎'),
+    // 	message.react('🍊'),
+    // 	message.react('🍇'),
+    // ]);
 }
 

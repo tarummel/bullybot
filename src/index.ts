@@ -10,7 +10,7 @@ import cron from "node-cron";
 const RETRY_DELAY = 1000 * 15;
 
 // we do a little cheating
-var GUILD: Guild;
+let GUILD: Guild;
 
 let countdown = 10;
 
@@ -95,7 +95,7 @@ async function handleMessageReaction(type: string, reaction: MessageReaction | P
 
     const guild = client.guilds.cache.get(reaction.message.guildId);
     if (!guild) {
-        console.error("Failed to get guild using reaction.message.guildId", reaction.message.guildId)
+        console.error("Failed to get guild using reaction.message.guildId", reaction.message.guildId);
         return;
     }
 
@@ -137,7 +137,7 @@ client.on(Events.MessageReactionRemove, async (reaction, user) => {
 //     return;
 // });
 
-// when initialling joining a server
+// when initializing joining a server
 client.on(Events.GuildCreate, async (guild) => {
     console.log("Adding commands to new guild ID:", guild.id);
     await deployCommands({ guildId: guild.id });
@@ -166,12 +166,11 @@ function sleep(delay: number): Promise<any> {
 }
 
 function reconnect() {
-    countdown--;
     console.warn("Destroying old session");
     client.destroy().then(() => {
         console.warn(`Waiting ${RETRY_DELAY / 1000}s...`);
         sleep(RETRY_DELAY);
-        client.login(config.TOKEN)
+        client.login(config.TOKEN);
     });
 }
 
@@ -192,7 +191,6 @@ client.once(Events.ClientReady, async () => {
     console.log("Refreshing commands on existing servers...");
     await deployCommands({ guildId: guildIds[0]});
     
-    
     // for (let guildId of guildIds) {
     //     console.log("Refreshed Guild: ", guildId);
     //     // TODO: dont shortcut and properly store guilds this works 
@@ -201,13 +199,13 @@ client.once(Events.ClientReady, async () => {
     //     await deployCommands({ guildId: guildId});
     // }
 
-    console.log("Starting birthday cronjob...")
+    console.log("Starting birthday cronjob...");
     // cronjob that runs every hour on the hour
     cron.schedule("0 * * * *", async () => {
-        console.log("cronjob")
+        console.log("cronjob");
         const bdays = db.getBirthdays();
         const now = new Date();
-        for (let id in bdays) {
+        for (const id in bdays) {
             const b = bdays[id];
             const bdate = new Date(b.date);
 
@@ -228,7 +226,7 @@ client.once(Events.ClientReady, async () => {
             if (!member) {
                 const msg = "Couldn't get birthday member from cache";
                 console.error(msg);
-                console.error("guild", guild.toJSON(), "memberId", b.memberId)
+                console.error("guild", guild.toJSON(), "memberId", b.memberId);
                 throw new Error(msg);
             }
             
@@ -247,8 +245,8 @@ client.once(Events.ClientReady, async () => {
                 // celebrate!
                 if (isBirthday && !hasRole) {
                     console.log(`Happy birthday to ${member.id}`);
-                    await channel.send(`🎉 It's ${member.user.globalName}'s birthday @everyone !!! 🎉`)
-                    await channel.send(`Here's your present 🎁 https://itsyourbirthday.today/?name=${b.firstName} 🎁`)
+                    await channel.send(`🎉 It's ${member.user.globalName}'s birthday @everyone !!! 🎉`);
+                    await channel.send(`Here's your present 🎁 https://itsyourbirthday.today/?name=${b.firstName} 🎁`);
                     await member.roles.add(birthdayRole.id);
                 }
             } catch(error: unknown) {
@@ -259,19 +257,20 @@ client.once(Events.ClientReady, async () => {
 });
 
 async function main() {
-    while (countdown) {
-        console.log("Starting discord bot");
-
-        try {
-            await client.login(config.TOKEN);
-        } catch (error: unknown) {
-            console.error("Fatal error:", getErrorMessage(error));
-            console.warn(`Waiting ${RETRY_DELAY / 1000}s...`);
-            sleep(RETRY_DELAY);
-            console.log("Attempting to restart...");
-            countdown -= 1;
-        }
-    } 
+    // while (countdown) {
+    //     try {
+            
+    //     } catch (error: unknown) {
+    //         console.error("Fatal error:", getErrorMessage(error));
+    //         console.warn(`Waiting ${RETRY_DELAY / 1000}s...`);
+    //         sleep(RETRY_DELAY);
+    //         console.log("Attempting to restart...");
+    //         countdown -= 1;
+    //     }
+    // } 
+    console.log("Starting discord bot");
+    await client.login(config.TOKEN);
+    console.log("Exitting discord bot");
 }
 
 main();

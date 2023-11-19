@@ -9,6 +9,6 @@ export async function execute(client: any, interaction: CommandInteraction) {
     const member = interaction.member as GuildMember;
     console.log(`Deleting birthday [memberId: ${member.id}]`);
     db.deleteBirthday(member.id);
-    db.save()
+    db.save();
     await interaction.reply("Birthday deleted :)");
 }

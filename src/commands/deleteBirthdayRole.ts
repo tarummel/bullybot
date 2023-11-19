@@ -19,7 +19,7 @@ export async function execute(client: any, interaction: CommandInteraction) {
         }
     }
     
-    const msg = `Birthday not found!`;
+    const msg = "Birthday not found!";
     console.log(__filename, msg, member.id);
     return interaction.reply(msg);
 }
