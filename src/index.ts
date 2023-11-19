@@ -1,13 +1,17 @@
-import { Client, Events, GatewayIntentBits, MessageReaction, PartialMessageReaction, PartialUser, Partials, User } from "discord.js";
+import { ChannelType, Client, Events, GatewayIntentBits, Guild, GuildBasedChannel, MessageReaction, PartialMessageReaction, PartialUser, Partials, TextChannel, User } from "discord.js";
 import { deployCommands } from "./deployCommands";
 import { commands } from "./commands";
 import { modalSubmissions } from "./modalSubmits";
 import { config } from "./config";
-import db from "./dbManager";
+import db, { CreatedRoleTypes } from "./dbManager";
 import { getErrorMessage, replaceRedditUrls, replaceTiktokUrls, replaceTwitterUrls } from "./helpers";
-
+import cron from "node-cron";
 
 const RETRY_DELAY = 1000 * 15;
+
+// we do a little cheating
+var GUILD: Guild;
+
 let countdown = 10;
 
 const client = new Client({
@@ -118,13 +122,20 @@ async function handleMessageReaction(type: string, reaction: MessageReaction | P
     }
 }
 
+// When someone reactions to a message
 client.on(Events.MessageReactionAdd, async (reaction, user) => {
     handleMessageReaction("add", reaction, user);
 });
 
+// When someone removes their reaction
 client.on(Events.MessageReactionRemove, async (reaction, user) => {
     handleMessageReaction("remove", reaction, user);
 });
+
+// On any Guild Member change
+// client.on(Events.GuildMemberUpdate, async (oldMember, newMember) => {
+//     return;
+// });
 
 // when initialling joining a server
 client.on(Events.GuildCreate, async (guild) => {
@@ -164,21 +175,87 @@ function reconnect() {
     });
 }
 
+// Runs when the client is connected and ready
 client.once(Events.ClientReady, async () => {
     console.log("Discord bot ready");
 
     const guildIds = client.guilds.cache.map(guild => guild.id);
-    if (!guildIds) {
+    
+    if (!guildIds.length) {
         console.error("Failed to get guildIds for command refresh");
         console.warn("Attempting to reconnect...");
-        reconnect();
+        // reconnect();
+        return;
     }
 
+    // TODO: change this when a bot instance manages more than one server
     console.log("Refreshing commands on existing servers...");
-    for (const guildId of guildIds) {
-        console.log("Refreshed Guild: ", guildId);
-        await deployCommands({ guildId: guildId});
-    }
+    await deployCommands({ guildId: guildIds[0]});
+    
+    
+    // for (let guildId of guildIds) {
+    //     console.log("Refreshed Guild: ", guildId);
+    //     // TODO: dont shortcut and properly store guilds this works 
+    //     // because each bot is specific to one server
+    //     gId = guildId
+    //     await deployCommands({ guildId: guildId});
+    // }
+
+    console.log("Starting birthday cronjob...")
+    // cronjob that runs every hour on the hour
+    cron.schedule("0 * * * *", async () => {
+        console.log("cronjob")
+        const bdays = db.getBirthdays();
+        const now = new Date();
+        for (let id in bdays) {
+            const b = bdays[id];
+            const bdate = new Date(b.date);
+
+            // TODO: change this when each bot runs more than one server
+            const guild = client.guilds.cache.at(0) as Guild;
+            
+            // admin-defined system channel OR fallback to the first text channel we can find
+            const channel = guild.systemChannel || guild.channels.cache.filter(c => c.type === ChannelType.GuildText).at(0) as TextChannel;
+            if (!channel) {
+                const msg = "No channel found to send birthday message!";
+                console.error(msg);
+                console.error("guild", guild.toJSON(), "birthday", b);
+                throw new Error(msg);
+            }
+
+            // the server owner is not in the members list 
+            const member =  guild.members.cache.get(b.memberId) || await guild.fetchOwner();
+            if (!member) {
+                const msg = "Couldn't get birthday member from cache";
+                console.error(msg);
+                console.error("guild", guild.toJSON(), "memberId", b.memberId)
+                throw new Error(msg);
+            }
+            
+            const birthdayRole = db.getCreatedRolesByType(CreatedRoleTypes.Birthday)[0] || null;
+            const hasRole = !!member.roles.cache.get(birthdayRole.id);
+            const isBirthday = bdate.getMonth() === now.getMonth() && bdate.getDay() === now.getDay() && bdate.getFullYear() === now.getFullYear();
+
+            // clear out old birthday havers
+            if (hasRole && !isBirthday) {
+                console.log("Removing outdated birthday for ", member.user.globalName);
+                member.roles.remove(birthdayRole.id);
+                break;
+            }
+
+            try {
+                // celebrate!
+                if (isBirthday && !hasRole) {
+                    console.log(`Happy birthday to ${member.id}`);
+                    await channel.send(`🎉 It's ${member.user.globalName}'s birthday @everyone !!! 🎉`)
+                    await channel.send(`Here's your present 🎁 https://itsyourbirthday.today/?name=${b.firstName} 🎁`)
+                    await member.roles.add(birthdayRole.id);
+                }
+            } catch(error: unknown) {
+                console.error(getErrorMessage(error));
+            }
+        }
+    });
 });
 
 async function main() {
@@ -187,14 +264,12 @@ async function main() {
 
         try {
             await client.login(config.TOKEN);
-            countdown = 0;
-            console.log("Shutting down...");
         } catch (error: unknown) {
             console.error("Fatal error:", getErrorMessage(error));
-            countdown -= 1;
             console.warn(`Waiting ${RETRY_DELAY / 1000}s...`);
             sleep(RETRY_DELAY);
             console.log("Attempting to restart...");
+            countdown -= 1;
         }
     } 
 }

@@ -1,4 +1,4 @@
-import db from './../dbManager';
+import db from '../dbManager';
 
 import { ModalSubmitInteraction } from "discord.js";
 

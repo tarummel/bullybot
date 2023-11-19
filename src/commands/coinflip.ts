@@ -5,6 +5,6 @@ export const data = new SlashCommandBuilder()
     .setDescription("Flips a coin");
 
 export async function execute(client: any, interaction: CommandInteraction) {
-    const result = Math.random() * 2 ? "heads" : "tails";
+    const result = Math.random() * 2 ? "it's **HEADS**" :"it's **TAILS**";
     await interaction.reply(result);
 }
