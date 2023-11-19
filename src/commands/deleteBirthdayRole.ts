@@ -9,6 +9,7 @@ export async function execute(client: any, interaction: CommandInteraction) {
     const bdays = db.getBirthdays();
     const member = interaction.member as GuildMember;
     for (const id in bdays) {
+        console.log(id)
         const b = bdays[id];
         if (b.memberId === member.id) {
             const msg = "Deleted birthday role!";
@@ -20,6 +21,6 @@ export async function execute(client: any, interaction: CommandInteraction) {
     }
     
     const msg = "Birthday not found!";
-    console.log(__filename, msg, member.id);
+    console.log(msg, member.id);
     return interaction.reply(msg);
 }

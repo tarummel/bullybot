@@ -7,8 +7,13 @@ export const data = new SlashCommandBuilder()
 
 export async function execute(client: any, interaction: CommandInteraction) {
     const member = interaction.member as GuildMember;
+    
     console.log(`Deleting birthday [memberId: ${member.id}]`);
-    db.deleteBirthday(member.id);
+    const deleted = db.deleteBirthday(member.id);
+    if (!deleted) {
+        return await interaction.reply("No birthday found.");
+    }
+
     db.save();
-    await interaction.reply("Birthday deleted :)");
+    return await interaction.reply("Birthday deleted :)");
 }

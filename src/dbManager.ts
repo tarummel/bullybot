@@ -1,17 +1,14 @@
 import { writeFile } from "fs";
 import { config } from "./config";
 
-const REACTION_ROLE_MESSAGES = "reactionRolesMessages";
-const REACTION_ROLE = "reactionRole";
-const CREATED_ROLES = "createdRoles";
-const BIRTHDAYS = "birthdays";
-
 type Database = {
-    [reactionRoleMessages: string]: ReactionRoleMessage;
+    reactionRoleMessages: ReactionRoleMessages;
+    createdRoles: CreatedRoles;
+    birthdays: Birthdays;
 }
 
 type ReactionRoleMessages = {
-
+    [reactionRoleMessages: string]: ReactionRoleMessage
 }
 
 type ReactionRoleMessage = {
@@ -27,7 +24,6 @@ type ReactionRole = {
     emoji: string;
     roleIds: string[];
 };
-
 
 export enum CreatedRoleTypes {
     Birthday = 1,
@@ -80,7 +76,7 @@ class dbManager {
         return Math.floor(Math.random() * Date.now()).toString(16);
     }
 
-    save(this: any) {
+    save(this: any): boolean {
         if (!this.dirty) {
             console.log("No database save required.");
             return false;
@@ -96,30 +92,30 @@ class dbManager {
         return true;
     }
 
-    getAllReactionRoleMessages(this: any) {
-        return this.db[REACTION_ROLE_MESSAGES];
+    getAllReactionRoleMessages(this: any): ReactionRoleMessages {
+        return this.db.reactionRoleMessages;
     }
 
-    getReactionRoleMessage(this: any, messageId: string) {
-        return this.db[REACTION_ROLE_MESSAGES][messageId];
+    getReactionRoleMessage(this: any, messageId: string): ReactionRoleMessage {
+        return this.db.reactionRoleMessages[messageId];
     }
 
     getBirthdays(this: any): Birthdays {
-        return this.db[BIRTHDAYS];
+        return this.db.birthdays;
     }
 
-    getBirthday(this: any, guildId: string, memberId: string): Birthday | null {
-        const bdays = this.getAllBirthdays();
-        for (let i = 0; i < bdays.length; i++) {
-            if (bdays[i].type === CreatedRoleTypes.Birthday && bdays[i].guildId === guildId) {
+    // getBirthday(this: any, guildId: string, memberId: string): Birthday {
+    //     const bdays = this.getAllBirthdays();
+    //     for (let i = 0; i < bdays.length; i++) {
+    //         if (bdays[i].type === CreatedRoleTypes.Birthday && bdays[i].guildId === guildId) {
 
-            }
-        }
-        return null;
-    }
+    //         }
+    //     }
+    //     return null;
+    // }
 
     getCreatedRoles(this: any): CreatedRoles {
-        return this.db[CREATED_ROLES] as CreatedRoles;
+        return this.db.createdRoles;
     }
 
     getCreatedRolesByType(this: any, filterType: CreatedRoleTypes): CreatedRole[] {
@@ -151,7 +147,11 @@ class dbManager {
             reactionRoles: reactionRoles,
         };
 
-        this.db[REACTION_ROLE_MESSAGES][messageId] = newReactionRoleMessage;
+        if (!this.db.reactionRoleMessages) {
+            this.db.reactionRoleMessages = {};
+        }
+
+        this.db.reactionRoleMessages[messageId] = newReactionRoleMessage;
         this.dirty = true;
         return newReactionRoleMessage;
     }
@@ -161,9 +161,9 @@ class dbManager {
             emoji: emoji,
             roleIds: roleIds,
         };
-        const copy = this.db[REACTION_ROLE_MESSAGES][messageId].reactionRoles;
+        const copy = this.db.reactionRoleMessages[messageId].reactionRoles;
         copy.push(newReactionRole);
-        this.db[REACTION_ROLE_MESSAGES][messageId].reactionRoles = copy;
+        this.db.reactionRoleMessages[messageId].reactionRoles = copy;
         this.dirty = true;
         return newReactionRole;
     }
@@ -175,7 +175,11 @@ class dbManager {
             guildId: guildId, 
         };
 
-        this.db[CREATED_ROLES][roleId] = newCreatedRole;
+        if (!this.db.createdRoles) {
+            this.db.createdRoles = {};
+        }
+
+        this.db.createdRoles[roleId] = newCreatedRole;
         this.dirty = true;
         return newCreatedRole;
     }
@@ -189,13 +193,23 @@ class dbManager {
             firstName: firstName,
         };
 
-        this.db[BIRTHDAYS][memberId] = newBirthday;
+        if (!this.db.birthdays) {
+            this.db.birthdays = {};
+        }
+
+        console.log("db", this.db.toString())
+        this.db.birthdays[memberId] = newBirthday;
         this.dirty = true;
         return newBirthday;
     }
 
     deleteReactionRoleMessage(this: any, messageId: string): boolean {
-        delete this.db[REACTION_ROLE_MESSAGES][messageId];
+        if (!this.db.reactionRoleMessages || !this.db.reactionRoleMessages[messageId]) {
+            console.log("Skipping delete for", messageId)
+            return false;
+        }
+
+        delete this.db.reactionRoleMessages[messageId];
         this.dirty = true;
         return true;
     }
@@ -210,7 +224,12 @@ class dbManager {
     // }
 
     deleteBirthday(this: any, birthdayId: string): boolean {
-        delete this.db[BIRTHDAYS][birthdayId];
+        if (!this.db.birthdays || !this.db.birthdays[birthdayId]) {
+            console.log("Skipping delete for", birthdayId)
+            return false;
+        }
+        
+        delete this.db.birthdays[birthdayId];
         this.dirty = true;
         return true;
     }
