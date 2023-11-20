@@ -1,6 +1,5 @@
 import "dotenv/config";
 
-const DEFAULT_DB_PATH = "../db.json"; // in /src
 const NODE_ENV_STATES = ["development", "staging", "production"];
 const { NODE_ENV, TOKEN, APPLICATION_ID, DB_PATH } = process.env;
 

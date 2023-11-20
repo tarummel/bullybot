@@ -1,4 +1,4 @@
-import { CommandInteraction, SlashCommandBuilder } from "discord.js";
+import { Client, CommandInteraction, SlashCommandBuilder } from "discord.js";
 
 
 const GOOD_ANSWERS = [
@@ -15,11 +15,11 @@ const GOOD_ANSWERS = [
 ];
 
 const NEUTRAL_ANSWERS = [
-    "Reply hazy, try again",
+    "Maybe so",
     "Ask again later",
     "Better not tell you now",
     "Cannot predict now",
-    "Concentrate and ask again",
+    "Outlook uncertain",
 ];
 
 const BAD_ANSWERS = [
@@ -30,21 +30,26 @@ const BAD_ANSWERS = [
     "Very doubtful",
 ];
 
-const TYPE_EMOJI = [
-    "🟩",
-    "🟨",
-    "🟥",
-];
-
 const ANSWERS = [GOOD_ANSWERS, NEUTRAL_ANSWERS, BAD_ANSWERS];
+const TYPE_EMOJI = ["😊", "😐", "😞"];
+const QUESTION = "question";
 
 export const data = new SlashCommandBuilder()
     .setName("magic_8_ball")
-    .setDescription("Shake the Magic 8-ball and receive an answer...");
+    .setDescription("Ask the Magic-8 Ball a question and receive an answer...")
+    .addStringOption(option => option
+        .setName(QUESTION)
+        .setDescription("Your question for The Magic 8-Ball")
+        .setRequired(false)
+    );
 
-export async function execute(client: any, interaction: CommandInteraction) {
+// @typescript-eslint/no-unused-vars
+export async function execute(client: Client, interaction: CommandInteraction) {
+    const question = interaction.options.get(QUESTION)?.value;
     const type = Math.floor(Math.random() * ANSWERS.length);
     const answer = Math.floor(Math.random() * ANSWERS[type].length);
-    const msg = `You shake the Magic 8-Ball and... ${TYPE_EMOJI[type]} ${ANSWERS[type][answer]}.`;
+    const msg = question
+        ? `> ${question}\n**${ANSWERS[type][answer]}** ${TYPE_EMOJI[type]}`
+        : `You shake The Magic 8-Ball and... **${ANSWERS[type][answer]}** ${TYPE_EMOJI[type]}`;
     await interaction.reply(msg);
 }

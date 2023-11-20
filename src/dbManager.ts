@@ -72,11 +72,11 @@ class dbManager {
         // }
     }
 
-    newId(this: any): string {
+    newId(): string {
         return Math.floor(Math.random() * Date.now()).toString(16);
     }
 
-    save(this: any): boolean {
+    save(): boolean {
         if (!this.dirty) {
             console.log("No database save required.");
             return false;
@@ -92,15 +92,15 @@ class dbManager {
         return true;
     }
 
-    getAllReactionRoleMessages(this: any): ReactionRoleMessages {
+    getAllReactionRoleMessages(): ReactionRoleMessages {
         return this.db.reactionRoleMessages;
     }
 
-    getReactionRoleMessage(this: any, messageId: string): ReactionRoleMessage {
+    getReactionRoleMessage(messageId: string): ReactionRoleMessage {
         return this.db.reactionRoleMessages[messageId];
     }
 
-    getBirthdays(this: any): Birthdays {
+    getBirthdays(): Birthdays {
         return this.db.birthdays;
     }
 
@@ -114,11 +114,11 @@ class dbManager {
     //     return null;
     // }
 
-    getCreatedRoles(this: any): CreatedRoles {
+    getCreatedRoles(): CreatedRoles {
         return this.db.createdRoles;
     }
 
-    getCreatedRolesByType(this: any, filterType: CreatedRoleTypes): CreatedRole[] {
+    getCreatedRolesByType(filterType: CreatedRoleTypes): CreatedRole[] {
         const roles = this.getCreatedRoles();
         const filtered = [];
     
@@ -138,7 +138,7 @@ class dbManager {
     //     return [reactionId];
     // }
     
-    addReactionRoleMessage(this: any, messageId: string, name: string, description: string, reactionRoles: ReactionRole[]): ReactionRoleMessage {
+    addReactionRoleMessage(messageId: string, name: string, description: string, reactionRoles: ReactionRole[]): ReactionRoleMessage {
         const newReactionRoleMessage: ReactionRoleMessage = {
             id: this.newId(),
             messageId: messageId,
@@ -156,7 +156,7 @@ class dbManager {
         return newReactionRoleMessage;
     }
 
-    addReactionRole(this: any, messageId: string, emoji: string, roleIds: string[]): ReactionRole {
+    addReactionRole(messageId: string, emoji: string, roleIds: string[]): ReactionRole {
         const newReactionRole: ReactionRole = {
             emoji: emoji,
             roleIds: roleIds,
@@ -168,7 +168,7 @@ class dbManager {
         return newReactionRole;
     }
     
-    addCreatedRole(this: any, type: CreatedRoleTypes, guildId: string, roleId: string): CreatedRole {
+    addCreatedRole(type: CreatedRoleTypes, guildId: string, roleId: string): CreatedRole {
         const newCreatedRole: CreatedRole = {
             id: roleId,
             type: type,
@@ -184,7 +184,7 @@ class dbManager {
         return newCreatedRole;
     }
 
-    addBirthday(this: any, guildId: string, memberId: string, date: number, firstName: string): Birthday {
+    addBirthday(guildId: string, memberId: string, date: number, firstName: string): Birthday {
         const newBirthday: Birthday = {
             id: this.newId(),
             // guildId: guildId,
@@ -197,15 +197,14 @@ class dbManager {
             this.db.birthdays = {};
         }
 
-        console.log("db", this.db.toString())
         this.db.birthdays[memberId] = newBirthday;
         this.dirty = true;
         return newBirthday;
     }
 
-    deleteReactionRoleMessage(this: any, messageId: string): boolean {
+    deleteReactionRoleMessage(messageId: string): boolean {
         if (!this.db.reactionRoleMessages || !this.db.reactionRoleMessages[messageId]) {
-            console.log("Skipping delete for", messageId)
+            console.log("Skipping delete for", messageId);
             return false;
         }
 
@@ -214,18 +213,18 @@ class dbManager {
         return true;
     }
 
-    // deleteReactionRole(this: any, messageId: string): boolean {
+    // deleteReactionRole(messageId: string): boolean {
     //     delete this.db[REACTION_ROLE_MESSAGES][messageId].reactionRoleIds = {};
     //     return true;
     // }
 
-    // deleteCreatedRole(this: any, type: CreatedRoleTypes, guildId: string) {
+    // deleteCreatedRole(type: CreatedRoleTypes, guildId: string) {
 
     // }
 
-    deleteBirthday(this: any, birthdayId: string): boolean {
+    deleteBirthday(birthdayId: string): boolean {
         if (!this.db.birthdays || !this.db.birthdays[birthdayId]) {
-            console.log("Skipping delete for", birthdayId)
+            console.log("Skipping delete for", birthdayId);
             return false;
         }
         

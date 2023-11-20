@@ -1,10 +1,10 @@
-import { ActionRowBuilder, CommandInteraction, ModalBuilder, RoleSelectMenuBuilder, SlashCommandBuilder, StringSelectMenuBuilder, StringSelectMenuOptionBuilder, TextInputBuilder, TextInputStyle } from "discord.js";
+import { ActionRowBuilder, Client, CommandInteraction, ModalBuilder, SlashCommandBuilder, TextInputBuilder, TextInputStyle } from "discord.js";
 
 export const data = new SlashCommandBuilder()
     .setName("create_reaction_role")
-    .setDescription("Opens the Reaction Role modal");
+    .setDescription("Opens a window for creating a reaction role");
 
-export async function execute(client: any, interaction: CommandInteraction) {
+export async function execute(client: Client, interaction: CommandInteraction) {
     const modal = new ModalBuilder()
         .setCustomId("reactionRoleModal")
         .setTitle("Create Reaction Role");
@@ -26,11 +26,10 @@ export async function execute(client: any, interaction: CommandInteraction) {
         .setStyle(TextInputStyle.Paragraph)
         .setRequired(true);
     
-    const r1 = new ActionRowBuilder().addComponents(nameInput);
-    const r2 = new ActionRowBuilder().addComponents(descriptionInput);
-    const r3 = new ActionRowBuilder().addComponents(dataInput);
+    const r1 = new ActionRowBuilder<TextInputBuilder>().addComponents(nameInput);
+    const r2 = new ActionRowBuilder<TextInputBuilder>().addComponents(descriptionInput);
+    const r3 = new ActionRowBuilder<TextInputBuilder>().addComponents(dataInput);
 
-    // @ts-ignore
     modal.addComponents(r1, r2, r3);
     
     await interaction.showModal(modal);

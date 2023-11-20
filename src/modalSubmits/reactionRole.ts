@@ -1,26 +1,25 @@
 import db from "../dbManager";
-
-import { ModalSubmitInteraction } from "discord.js";
+import { Client, ModalSubmitInteraction } from "discord.js";
 
 // 😭=["2931893129380312", "3129831290381"]
 
-function validate(data: string): boolean {
-    // single line case
-    if (!data.includes("\n")) {
-        const tuple = data.split("=");
-        if (tuple.length != 2) {
-            return false;
-        }
-    } else {
-        const rows = data.split("\n");
-        for (const row in rows) {
-            const tuple = row.split("=");
+// function validate(data: string): boolean {
+//     // single line case
+//     if (!data.includes("\n")) {
+//         const tuple = data.split("=");
+//         if (tuple.length != 2) {
+//             return false;
+//         }
+//     } else {
+//         const rows = data.split("\n");
+//         for (const row in rows) {
+//             const tuple = row.split("=");
     
-        }
-    }
+//         }
+//     }
 
-    return true;
-}
+//     return true;
+// }
 
 function unpack(data: string): [string, string[]][] {
     return data.split("\n").map((row: string) => {
@@ -31,7 +30,7 @@ function unpack(data: string): [string, string[]][] {
 }
 
 // Reaction Role Modal on submit
-export async function execute(client: any, interaction: ModalSubmitInteraction) {
+export async function execute(client: Client, interaction: ModalSubmitInteraction) {
     const nameInput = interaction.fields.getTextInputValue("nameInput");
     const description = interaction.fields.getTextInputValue("descriptionInput");
     const data = interaction.fields.getTextInputValue("dataInput");
@@ -49,7 +48,8 @@ export async function execute(client: any, interaction: ModalSubmitInteraction) 
 
     for (const row of rows) {
         const [emoji, roleIds] = row;
-        const messageReaction = message.react(emoji);
+        await message.react(emoji);
+        // const messageReaction = await message.react(emoji);
         db.addReactionRole(message.id, emoji, roleIds);
     }
 

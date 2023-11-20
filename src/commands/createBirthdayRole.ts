@@ -1,11 +1,11 @@
-import { ColorResolvable, CommandInteraction, GuildMember, SlashCommandBuilder } from "discord.js";
+import { Client, ColorResolvable, CommandInteraction, SlashCommandBuilder } from "discord.js";
 import db, { CreatedRoleTypes } from "../dbManager";
 
 export const data = new SlashCommandBuilder()
     .setName("create_birthday_role")
-    .setDescription("Creates a Birthday role if there isn't one already");
+    .setDescription("Creates the bot-managed birthday role");
 
-export async function execute(client: any, interaction: CommandInteraction) {
+export async function execute(client: Client, interaction: CommandInteraction) {
     const roles = db.getCreatedRoles();
     const guild = interaction.guild;
     if (!guild) {
@@ -19,7 +19,8 @@ export async function execute(client: any, interaction: CommandInteraction) {
         if (v.type == CreatedRoleTypes.Birthday && v.guildId === guild.id) {
             const msg = "Birthday role already exists";
             console.log(data.name, msg);
-            return interaction.reply(msg);
+            await interaction.reply(msg);
+            return;
         }
     }
 
@@ -37,5 +38,5 @@ export async function execute(client: any, interaction: CommandInteraction) {
     db.addCreatedRole(CreatedRoleTypes.Birthday, guild.id, role.id);
     db.save();
 
-    return interaction.reply(msg);
+    await interaction.reply(msg);
 }

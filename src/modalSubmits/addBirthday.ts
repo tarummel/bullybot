@@ -1,7 +1,7 @@
-import { GuildMember, ModalSubmitInteraction } from "discord.js";
+import { Client, GuildMember, ModalSubmitInteraction } from "discord.js";
 import db from "../dbManager";
 
-export async function execute(client: any, interaction: ModalSubmitInteraction) {
+export async function execute(client: Client, interaction: ModalSubmitInteraction) {
     const bday = interaction.fields.getTextInputValue("birthdayDateInput");
     const name = interaction.fields.getTextInputValue("firstNameInput");
     const dateArr = bday.split("-");
@@ -23,5 +23,5 @@ export async function execute(client: any, interaction: ModalSubmitInteraction) 
     console.log(`Adding birthday [guildId: ${interaction.guild.id}, memberId: ${member.id}. date: ${date}]`);
     db.addBirthday(interaction.guild.id, member.id, date, name);
     db.save();
-    return interaction.reply("Birthday added!");
+    await interaction.reply("Birthday added!");
 }

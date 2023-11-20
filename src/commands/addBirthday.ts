@@ -1,10 +1,11 @@
-import { ActionRowBuilder, CommandInteraction, ModalBuilder, SlashCommandBuilder, TextInputBuilder, TextInputStyle } from "discord.js";
+import { ActionRowBuilder, Client, CommandInteraction, ModalBuilder, SlashCommandBuilder, TextInputBuilder, TextInputStyle } from "discord.js";
 
 export const data = new SlashCommandBuilder()
     .setName("add_birthday")
-    .setDescription("Add your birthday to the server");
+    .setDescription("Opens a window to input your birthday");
 
-export async function execute(client: any, interaction: CommandInteraction) {
+// @typescript-eslint/no-unused-vars
+export async function execute(client: Client, interaction: CommandInteraction) {
     const modal = new ModalBuilder()
         .setCustomId("addBirthdayModal")
         .setTitle("Create Reaction Role");
@@ -22,10 +23,9 @@ export async function execute(client: any, interaction: CommandInteraction) {
         .setMaxLength(10)
         .setRequired(true);
     
-    const r1 = new ActionRowBuilder().addComponents(firstNameInput);
-    const r2 = new ActionRowBuilder().addComponents(birthdayDateInput);
+    const r1 = new ActionRowBuilder<TextInputBuilder>().addComponents(firstNameInput);
+    const r2 = new ActionRowBuilder<TextInputBuilder>().addComponents(birthdayDateInput);
 
-    // @ts-ignore
     modal.addComponents(r1, r2);
     await interaction.showModal(modal);
 }

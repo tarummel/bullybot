@@ -1,4 +1,4 @@
-import { ChannelType, Client, Events, GatewayIntentBits, Guild, GuildBasedChannel, MessageReaction, PartialMessageReaction, PartialUser, Partials, TextChannel, User } from "discord.js";
+import { ChannelType, Client, Events, GatewayIntentBits, Guild, MessageReaction, PartialMessageReaction, PartialUser, Partials, TextChannel, User } from "discord.js";
 import { deployCommands } from "./deployCommands";
 import { commands } from "./commands";
 import { modalSubmissions } from "./modalSubmits";
@@ -7,12 +7,8 @@ import db, { CreatedRoleTypes } from "./dbManager";
 import { getErrorMessage, replaceRedditUrls, replaceTiktokUrls, replaceTwitterUrls } from "./helpers";
 import cron from "node-cron";
 
-const RETRY_DELAY = 1000 * 15;
-
-// we do a little cheating
-let GUILD: Guild;
-
-let countdown = 10;
+// const RETRY_DELAY = 1000 * 15;
+// let countdown = 10;
 
 const client = new Client({
     intents: [
@@ -161,18 +157,18 @@ client.on(Events.InteractionCreate, async (interaction) => {
     }
 });
 
-function sleep(delay: number): Promise<any> {
-    return new Promise((resolve) => setTimeout(resolve, delay));
-}
+// function sleep(delay: number): Promise<any> {
+//     return new Promise((resolve) => setTimeout(resolve, delay));
+// }
 
-function reconnect() {
-    console.warn("Destroying old session");
-    client.destroy().then(() => {
-        console.warn(`Waiting ${RETRY_DELAY / 1000}s...`);
-        sleep(RETRY_DELAY);
-        client.login(config.TOKEN);
-    });
-}
+// function reconnect() {
+//     console.warn("Destroying old session");
+//     client.destroy().then(() => {
+//         console.warn(`Waiting ${RETRY_DELAY / 1000}s...`);
+//         sleep(RETRY_DELAY);
+//         client.login(config.TOKEN);
+//     });
+// }
 
 // Runs when the client is connected and ready
 client.once(Events.ClientReady, async () => {
