@@ -197,10 +197,11 @@ client.once(Events.ClientReady, async () => {
 
     console.log("Starting birthday cronjob...");
     // cronjob that runs every hour on the hour
-    cron.schedule("0 * * * *", async () => {
+    cron.schedule("0 8 * * *", async () => {
         console.log("cronjob");
         const bdays = db.getBirthdays();
         const now = new Date();
+        // check for a birthday
         for (const id in bdays) {
             const b = bdays[id];
             const bdate = new Date(b.date);

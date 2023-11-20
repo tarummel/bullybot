@@ -4,18 +4,19 @@ import db from "../dbManager";
 export async function execute(client: Client, interaction: ModalSubmitInteraction) {
     const bday = interaction.fields.getTextInputValue("birthdayDateInput");
     const name = interaction.fields.getTextInputValue("firstNameInput");
-    const dateArr = bday.split("-");
 
-    if (dateArr.length !== 3) {
-        console.warn(__filename, "Malformed birthdate given", dateArr.toString());
-        return interaction.reply("Malformed birthdate given!");
+    // MM/DD/YYYY valid format
+    const date = new Date(bday).toString();
+    if (date === "Invalid Date") {
+        console.warn("Invalid date given", bday);
+        await interaction.reply("Invalid date given");
+        return;
     }
 
-    const date = Date.parse(dateArr.reverse().join(" "));
     const guild = interaction.guild;
-
     if (!guild) {
         console.error("Error getting guild");
+        interaction.reply("Error with Discord API. Please try again.");
         return;
     }
 
@@ -23,5 +24,6 @@ export async function execute(client: Client, interaction: ModalSubmitInteractio
     console.log(`Adding birthday [guildId: ${interaction.guild.id}, memberId: ${member.id}. date: ${date}]`);
     db.addBirthday(interaction.guild.id, member.id, date, name);
     db.save();
+
     await interaction.reply("Birthday added!");
 }

@@ -47,7 +47,7 @@ type Birthday = {
     id: string;
     // guildId: string;
     memberId: string;
-    date: number;
+    date: string;
     firstName: string;
 };
 
@@ -83,7 +83,7 @@ class dbManager {
         }
 
         console.log(`Writing database to file ${this.path}`);
-        writeFile("./db.json", JSON.stringify(this.db, null, 2), function(error) {
+        writeFile(config.DB_PATH, JSON.stringify(this.db, null, 2), function(error) {
             if (error) {
                 console.error("Failed to save database");
             }
@@ -184,7 +184,7 @@ class dbManager {
         return newCreatedRole;
     }
 
-    addBirthday(guildId: string, memberId: string, date: number, firstName: string): Birthday {
+    addBirthday(guildId: string, memberId: string, date: string, firstName: string): Birthday {
         const newBirthday: Birthday = {
             id: this.newId(),
             // guildId: guildId,

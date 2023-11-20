@@ -17,7 +17,7 @@ export async function execute(client: Client, interaction: CommandInteraction) {
         .setRequired(true);
     const birthdayDateInput = new TextInputBuilder()
         .setCustomId("birthdayDateInput")
-        .setLabel("Birthday (DD-MM-YYYY):")
+        .setLabel("Birthday (MM/DD/YYYY):")
         .setStyle(TextInputStyle.Short)
         .setMinLength(8)
         .setMaxLength(10)
