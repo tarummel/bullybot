@@ -1,5 +1,6 @@
-import { writeFile } from "fs";
+import { writeFileSync } from "fs";
 import { config } from "./config";
+import { getErrorMessage } from "./helpers";
 
 type Database = {
     reactionRoleMessages: ReactionRoleMessages;
@@ -19,7 +20,6 @@ type ReactionRoleMessage = {
     reactionRoles: ReactionRole[];
 };
 
-// reaction roles are keyed by messageID under REACTION_ROLE_MESSAGES
 type ReactionRole = {
     emoji: string;
     roleIds: string[];
@@ -62,34 +62,25 @@ class dbManager {
         this.dirty = false;
         this.path = config.DB_PATH;
         this.db = require(config.DB_PATH);
-
-        // Init buckets
-        // for (const name of [REACTION_ROLE_MESSAGES, CREATED_ROLES, BIRTHDAYS]) {
-        //     if (!this.db[name]) {
-        //         console.log("Adding db bucket:", name);
-        //         this.db[name] = {};
-        //     }
-        // }
     }
 
     newId(): string {
         return Math.floor(Math.random() * Date.now()).toString(16);
     }
 
-    save(): boolean {
+    save() {
         if (!this.dirty) {
             console.log("No database save required.");
             return false;
         }
 
         console.log(`Writing database to file ${this.path}`);
-        writeFile(config.DB_PATH, JSON.stringify(this.db, null, 2), function(error) {
-            if (error) {
-                console.error("Failed to save database");
-            }
-        });
+        try {
+            writeFileSync(this.path, JSON.stringify(this.db, null, 2));
+        } catch (error: unknown) {
+            console.log(getErrorMessage(error))
+        }
         console.log("Done saving.");
-        return true;
     }
 
     getAllReactionRoleMessages(): ReactionRoleMessages {
@@ -196,7 +187,7 @@ class dbManager {
         if (!this.db.birthdays) {
             this.db.birthdays = {};
         }
-
+        console.log("newBirthday", newBirthday);
         this.db.birthdays[memberId] = newBirthday;
         this.dirty = true;
         return newBirthday;

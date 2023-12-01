@@ -197,8 +197,8 @@ client.once(Events.ClientReady, async () => {
 
     console.log("Starting birthday cronjob...");
     // cronjob that runs every hour on the hour
-    cron.schedule("0 8 * * *", async () => {
-        console.log("cronjob");
+    cron.schedule("0 * * * *", async () => {
+        console.log("Running scheduled birthday cronjob...");
         const bdays = db.getBirthdays();
         const now = new Date();
         // check for a birthday
@@ -229,7 +229,7 @@ client.once(Events.ClientReady, async () => {
             
             const birthdayRole = db.getCreatedRolesByType(CreatedRoleTypes.Birthday)[0] || null;
             const hasRole = !!member.roles.cache.get(birthdayRole.id);
-            const isBirthday = bdate.getMonth() === now.getMonth() && bdate.getDay() === now.getDay();
+            const isBirthday = bdate.getMonth() === now.getMonth() && bdate.getDate() === now.getDate();
 
             // clear out old birthday havers
             if (hasRole && !isBirthday) {
@@ -254,17 +254,6 @@ client.once(Events.ClientReady, async () => {
 });
 
 async function main() {
-    // while (countdown) {
-    //     try {
-            
-    //     } catch (error: unknown) {
-    //         console.error("Fatal error:", getErrorMessage(error));
-    //         console.warn(`Waiting ${RETRY_DELAY / 1000}s...`);
-    //         sleep(RETRY_DELAY);
-    //         console.log("Attempting to restart...");
-    //         countdown -= 1;
-    //     }
-    // } 
     console.log("Starting discord bot");
     await client.login(config.TOKEN);
     console.log("Exitting discord bot");

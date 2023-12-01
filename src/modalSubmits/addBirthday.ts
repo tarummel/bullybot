@@ -5,8 +5,17 @@ export async function execute(client: Client, interaction: ModalSubmitInteractio
     const bday = interaction.fields.getTextInputValue("birthdayDateInput");
     const name = interaction.fields.getTextInputValue("firstNameInput");
 
+    const mdy = bday.split("/");
+    // clear 0 padded month and days
+    if (mdy[0].length == 2 && mdy[0].charAt(0) == "0") {
+        mdy[0] = mdy[0].charAt(1);
+    }
+    if (mdy[1].length == 2 && mdy[1].charAt(0) == "0") {
+        mdy[1] = mdy[1].charAt(1);
+    }
+
     // MM/DD/YYYY valid format
-    const date = new Date(bday).toString();
+    const date = new Date(mdy.join("/")).toString();
     if (date === "Invalid Date") {
         console.warn("Invalid date given", bday);
         await interaction.reply("Invalid date given");
