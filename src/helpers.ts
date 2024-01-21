@@ -18,7 +18,11 @@ function findByRegex(regex: RegExp, content: string): string[] {
     return content.match(regex) || [];
 }
 
-const key = ".com/";
+const KEY = ".com/";
+function replaceUrlDomain(url: string, newDomain: string): string {
+    const shift = url.indexOf(KEY) + KEY.length;
+    return newDomain + url.slice(shift);
+}
 
 // https://twitter.com/[username]/status/contentId/
 const twitterRegex = /(https:\/\/(twitter|x)\.com\/[a-zA-Z0-9_]{1,15}\/status\/[0-9]{19})/g;
@@ -26,9 +30,7 @@ const twitterRegex = /(https:\/\/(twitter|x)\.com\/[a-zA-Z0-9_]{1,15}\/status\/[
 export function replaceTwitterUrls(messageContent: string): string[] {
     const oldUrls = findByRegex(twitterRegex, messageContent);
     return oldUrls.map((o) => {
-        const shift = o.indexOf(key) + key.length;
-        console.log("test", "https://vxtwitter.com/" + o.slice(shift));
-        return "https://vxtwitter.com/" + o.slice(shift);
+        return replaceUrlDomain(o, "https://vxtwitter.com/")
     });
 }
 
@@ -38,8 +40,7 @@ const redditRegex = /(https:\/\/(www\.)?)reddit\.com\/r\/[a-zA-Z0-9_]{3,21}\/com
 export function replaceRedditUrls(messageContent: string): string[] {
     const oldUrls = findByRegex(redditRegex, messageContent);
     return oldUrls.map((o) => {
-        const shift = o.indexOf(key) + key.length;
-        return "https://rxddit.com/" + o.slice(shift);
+        return replaceUrlDomain(o, "https://rxddit.com/")
     });
 }
 
@@ -49,7 +50,6 @@ const tiktokRegex = /https:\/\/(www\.)?tiktok\.com\/@[a-zA-Z0-9_]{1,24}\/video\/
 export function replaceTiktokUrls(messageContent: string): string[] {
     const oldUrls = findByRegex(tiktokRegex, messageContent);
     return oldUrls.map((o) => {
-        const shift = o.indexOf(key) + key.length;
-        return "https://vxtiktok.com/" + o.slice(shift);
+        return replaceUrlDomain(o, "https://vxtiktok.com/")
     });
 }

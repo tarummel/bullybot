@@ -1,17 +1,4 @@
 {
-  "birthdays": {
-    "198318703794847744": {
-      "id": "539199a7bf",
-      "memberId": "198318703794847744",
-      "date": "Wed Nov 30 2022 00:00:00 GMT-0700 (Mountain Standard Time)",
-      "firstName": "1231313"
-    }
-  },
-  "createdRoles": {
-    "1180015033351163965": {
-      "id": "1180015033351163965",
-      "type": 1,
-      "guildId": "608907410232442880"
-    }
-  }
+  "birthdays": {},
+  "createdRoles": {}
 }

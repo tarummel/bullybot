@@ -2,8 +2,8 @@ import { Client, ColorResolvable, CommandInteraction, SlashCommandBuilder } from
 import db, { CreatedRoleTypes } from "../dbManager";
 
 export const data = new SlashCommandBuilder()
-    .setName("create_birthday_role")
-    .setDescription("Creates the bot-managed birthday role");
+    .setName("birthday_role_create")
+    .setDescription("Create the required birthday role");
 
 export async function execute(client: Client, interaction: CommandInteraction) {
     const roles = db.getCreatedRoles();
@@ -27,7 +27,7 @@ export async function execute(client: Client, interaction: CommandInteraction) {
     const role = await guild.roles.create({
         name: " 🎂",
         color: "LuminousVividPink" as ColorResolvable,
-        reason: "Automated birthday role created when /create_birthday_role is used.",
+        reason: "Automated Bullybot birthday role created from /birthday_role_create.",
         hoist: true,
     });
 

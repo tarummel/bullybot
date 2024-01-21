@@ -200,12 +200,18 @@ client.once(Events.ClientReady, async () => {
     cron.schedule("0 * * * *", async () => {
         console.log("Running scheduled birthday cronjob...");
         const bdays = db.getBirthdays();
-        const now = new Date();
+        const utcNow = new Date();
+
         // check for a birthday
         for (const id in bdays) {
             const b = bdays[id];
             const bdate = new Date(b.date);
+            const tzOffset = b.utcTimezoneOffset || -5; // fallback east coast
 
+            const utcAdjusted = new Date();
+            // midnight for user's TZ from UTC in hours (as millseconds)
+            utcAdjusted.setTime(utcNow.getTime() + (tzOffset*60*60*1000));
+            console.log("utcAdjusted", utcAdjusted.toString());
             // TODO: change this when each bot runs more than one server
             const guild = client.guilds.cache.at(0) as Guild;
             
@@ -229,7 +235,8 @@ client.once(Events.ClientReady, async () => {
             
             const birthdayRole = db.getCreatedRolesByType(CreatedRoleTypes.Birthday)[0] || null;
             const hasRole = !!member.roles.cache.get(birthdayRole.id);
-            const isBirthday = bdate.getMonth() === now.getMonth() && bdate.getDate() === now.getDate();
+            const isBirthday = bdate.getMonth() === utcAdjusted.getMonth() &&
+                    bdate.getDate() === utcAdjusted.getDate();
 
             // clear out old birthday havers
             if (hasRole && !isBirthday) {

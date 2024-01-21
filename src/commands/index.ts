@@ -1,9 +1,10 @@
 import * as create_reaction_role from "./createReactionRole";
 import * as roll from "./roll";
 import * as coinflip from "./coinflip";
-import * as add_birthday from "./addBirthday";
-import * as delete_birthday from "./deleteBirthday";
-import * as create_birthday_role from "./createBirthdayRole";
+import * as birthday_add from "./birthdayAdd";
+import * as birthday_remove from "./birthdayRemove";
+import * as birthday_role_create from "./birthdayRoleCreate";
+import * as birthday_role_delete from "./birthdayRoleDelete";
 import * as magic_8_ball from "./magic8Ball";
 import * as help from "./help";
 import * as ping from "./ping";
@@ -16,8 +17,9 @@ export const commands = {
     coinflip,
     roll,
     magic_8_ball,
-    add_birthday,
-    delete_birthday,
-    create_birthday_role,
+    birthday_add,
+    birthday_remove,
+    birthday_role_create,
+    birthday_role_delete,
     create_reaction_role,
 };

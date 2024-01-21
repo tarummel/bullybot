@@ -49,6 +49,7 @@ type Birthday = {
     memberId: string;
     date: string;
     firstName: string;
+    utcTimezoneOffset: number;
 };
 
 class dbManager {
@@ -104,6 +105,17 @@ class dbManager {
     //     }
     //     return null;
     // }
+
+    getGuildBirthdayRole(guildId: string){
+        const roles = this.getCreatedRoles();
+        for(const k in roles) {
+            const role: CreatedRole = roles[k];
+            if(guildId === role.guildId) {
+                return role;
+            }
+        }
+        return null;
+    }
 
     getCreatedRoles(): CreatedRoles {
         return this.db.createdRoles;
@@ -175,19 +187,20 @@ class dbManager {
         return newCreatedRole;
     }
 
-    addBirthday(guildId: string, memberId: string, date: string, firstName: string): Birthday {
+    addBirthday(guildId: string, memberId: string, date: string, firstName: string, utcTimezoneOffset: number): Birthday {
         const newBirthday: Birthday = {
             id: this.newId(),
             // guildId: guildId,
             memberId: memberId,
             date: date,
             firstName: firstName,
+            utcTimezoneOffset: utcTimezoneOffset,
         };
 
         if (!this.db.birthdays) {
             this.db.birthdays = {};
         }
-        console.log("newBirthday", newBirthday);
+
         this.db.birthdays[memberId] = newBirthday;
         this.dirty = true;
         return newBirthday;
@@ -220,6 +233,17 @@ class dbManager {
         }
         
         delete this.db.birthdays[birthdayId];
+        this.dirty = true;
+        return true;
+    }
+
+    deleteCreatedRole(createdRoleId: string): boolean {
+        if (!this.db.createdRoles || !this.db.createdRoles[createdRoleId]) {
+            console.log("Skipping delete for", createdRoleId);
+            return false;
+        }
+
+        delete this.db.createdRoles[createdRoleId];
         this.dirty = true;
         return true;
     }
