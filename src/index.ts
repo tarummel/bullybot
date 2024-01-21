@@ -48,7 +48,8 @@ client.on(Events.MessageCreate, async (message) => {
 
     if (urlsToReply.length) {
         console.log(`Changed URL(s) to [${urlsToReply}]`);
-        await message.reply(`Fixed the URL(s) 4 u ❤️ - ${urlsToReply.join(" ")}`);
+        message.suppressEmbeds(true);
+        await message.reply(urlsToReply.join(" "));
     }
 });
 
