@@ -225,7 +225,7 @@ client.once(Events.ClientReady, async () => {
             }
 
             // the server owner is not in the members list 
-            const member =  guild.members.cache.get(b.memberId) || await guild.fetchOwner();
+            const member = await guild.members.fetch(b.memberId) || await guild.fetchOwner();
             if (!member) {
                 const msg = "Couldn't get birthday member from cache";
                 console.error(msg);
