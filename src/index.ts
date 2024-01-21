@@ -48,11 +48,11 @@ client.on(Events.MessageCreate, async (message) => {
 
     if (urlsToReply.length) {
         console.log(`Changed URL(s) to [${urlsToReply}]`);
-        await message.suppressEmbeds(true);
         await message.reply({
             content: urlsToReply.join(" "),
             allowedMentions: { repliedUser: false },
         });
+        await message.suppressEmbeds(true);
     }
 });
 
@@ -215,7 +215,7 @@ client.once(Events.ClientReady, async () => {
             const utcAdjusted = new Date();
             // midnight for user's TZ from UTC in hours (as millseconds)
             utcAdjusted.setTime(utcNow.getTime() + (tzOffset*60*60*1000));
-            console.log("utcAdjusted", utcAdjusted.toString());
+            // console.log("utcAdjusted", utcAdjusted.toString());
             // TODO: change this when each bot runs more than one server
             const guild = client.guilds.cache.at(0) as Guild;
             
