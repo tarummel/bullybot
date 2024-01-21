@@ -48,7 +48,7 @@ client.on(Events.MessageCreate, async (message) => {
 
     if (urlsToReply.length) {
         console.log(`Changed URL(s) to [${urlsToReply}]`);
-        message.suppressEmbeds(true);
+        await message.suppressEmbeds(true);
         await message.reply({
             content: urlsToReply.join(" "),
             allowedMentions: { repliedUser: false },
