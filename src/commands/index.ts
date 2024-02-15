@@ -8,6 +8,7 @@ import * as birthday_role_delete from "./birthdayRoleDelete";
 import * as magic_8_ball from "./magic8Ball";
 import * as help from "./help";
 import * as ping from "./ping";
+import * as poll_create from "./pollCreate";
 
 // the order here controls the order of commands listed with /help
 // exported name must match the /command_name
@@ -22,4 +23,5 @@ export const commands = {
     birthday_role_create,
     birthday_role_delete,
     create_reaction_role,
+    poll_create,
 };
