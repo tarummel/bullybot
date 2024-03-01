@@ -12,15 +12,15 @@ import * as birthday_role_delete from "./birthdayRoleDelete";
 
 // import * as create_reaction_role from "./createReactionRole";
 
-import * as youtube_join from "./youtubeJoin";
-import * as youtube_disconnect from "./youtubeDisconnect";
-import * as youtube_play from "./youtubePlay";
-import * as youtube_add from "./youtubeAdd";
-import * as youtube_remove from "./youtubeRemove";
-import * as youtube_clear from "./youtubeClear";
-import * as youtube_queue from "./youtubeQueue";
-import * as youtube_skip from "./youtubeSkip";
-import * as youtube_stop from "./youtubeStop";
+import * as yt_join from "./youtubeJoin";
+import * as yt_disconnect from "./youtubeDisconnect";
+import * as yt_play from "./youtubePlay";
+import * as yt_stop from "./youtubeStop";
+import * as yt_skip from "./youtubeSkip";
+import * as yt_add from "./youtubeAdd";
+import * as yt_remove from "./youtubeRemove";
+import * as yt_clear from "./youtubeClear";
+import * as yt_queue from "./youtubeQueue";
 
 // the order here controls the order of commands listed with /help
 // exported name must match the /command_name
@@ -36,13 +36,13 @@ export const commands = {
     birthday_role_create,
     birthday_role_delete,
     // create_reaction_role,
-    youtube_join,
-    youtube_disconnect,
-    youtube_play,
-    youtube_add,
-    youtube_remove,
-    youtube_clear,
-    youtube_queue,
-    youtube_skip,
-    youtube_stop,
+    yt_join,
+    yt_disconnect,
+    yt_play,
+    yt_stop,
+    yt_skip,
+    yt_add,
+    yt_remove,
+    yt_clear,
+    yt_queue,
 };
