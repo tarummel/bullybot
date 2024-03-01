@@ -6,21 +6,26 @@ import * as magic_8_ball from "./magic8Ball";
 import * as poll from "./poll";
 
 import * as birthday_add from "./birthdayAdd";
-import * as birthday_remove from "./birthdayRemove";
+import * as birthday_delete from "./birthdayDelete";
 import * as birthday_role_create from "./birthdayRoleCreate";
 import * as birthday_role_delete from "./birthdayRoleDelete";
 
 // import * as create_reaction_role from "./createReactionRole";
 
-import * as yt_join from "./youtubeJoin";
-import * as yt_disconnect from "./youtubeDisconnect";
-import * as yt_play from "./youtubePlay";
-import * as yt_stop from "./youtubeStop";
-import * as yt_skip from "./youtubeSkip";
 import * as yt_add from "./youtubeAdd";
-import * as yt_remove from "./youtubeRemove";
+import * as yt_autoplay from "./youtubeAutoPlay";
 import * as yt_clear from "./youtubeClear";
+import * as yt_current from "./youtubeCurrent";
+import * as yt_disconnect from "./youtubeDisconnect";
+import * as yt_join from "./youtubeJoin";
+import * as yt_pause from "./youtubePause";
+import * as yt_play from "./youtubePlay";
 import * as yt_queue from "./youtubeQueue";
+import * as yt_remove from "./youtubeRemove";
+import * as yt_shuffle from "./youtubeShuffle";
+import * as yt_skip from "./youtubeSkip";
+import * as yt_start from "./youtubeStart";
+import * as yt_stop from "./youtubeStop";
 
 // the order here controls the order of commands listed with /help
 // exported name must match the /command_name
@@ -32,7 +37,7 @@ export const commands = {
     magic_8_ball,
     poll,
     birthday_add,
-    birthday_remove,
+    birthday_delete,
     birthday_role_create,
     birthday_role_delete,
     // create_reaction_role,
@@ -40,9 +45,14 @@ export const commands = {
     yt_disconnect,
     yt_play,
     yt_stop,
+    yt_start,
     yt_skip,
+    yt_pause,
     yt_add,
     yt_remove,
     yt_clear,
     yt_queue,
+    yt_shuffle,
+    yt_current,
+    yt_autoplay,
 };

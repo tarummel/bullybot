@@ -6,7 +6,7 @@ const MAX_TITLE_SIZE = 61;
 
 export const data = new SlashCommandBuilder()
     .setName("yt_queue")
-    .setDescription("See what's currently queued");
+    .setDescription("Shows list of queued audio titles");
 
 export async function execute(client: Client, interaction: CommandInteraction) {
     if (!interaction.guildId) {
@@ -37,5 +37,4 @@ export async function execute(client: Client, interaction: CommandInteraction) {
             allowedMentions: { repliedUser: false },
         });
     }
-    
 }

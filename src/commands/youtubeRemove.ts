@@ -6,7 +6,7 @@ const OPTION_NAME = "video_index";
 
 export const data = new SlashCommandBuilder()
     .setName("yt_remove")
-    .setDescription("Removes the queued video (see /yt_queue)")
+    .setDescription("Removes the queued URL (use /yt_queue to find song number)")
     .addNumberOption(option => option
         .setName(OPTION_NAME)
         .setDescription("Song position as a NUMBER")

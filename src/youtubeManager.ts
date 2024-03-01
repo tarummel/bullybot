@@ -19,6 +19,7 @@ type GuildQueue = {
     currentVideo: Video | undefined,
     queue: Video[],
     volume: number,
+    autoplayEnabled: boolean,
 }
 
 const queues = new Map<string, GuildQueue>();
@@ -87,8 +88,12 @@ class YoutubeManagerSingleton {
 
     pause(guildId: string) {
         const queue = queues.get(guildId);
-        if (queue) {
-            queue.player?.pause();
+        if (queue && queue.player) {
+            if (queue.player.state.status === AudioPlayerStatus.Playing) {
+                queue.player.pause(true);
+            } else if (queue.player.state.status === AudioPlayerStatus.Paused) {
+                queue.player.unpause();
+            }
         }  
     }
 
@@ -102,7 +107,6 @@ class YoutubeManagerSingleton {
             queue.currentVideo = undefined;
             queue.player?.stop();
         } else if (queue.queue.length) {
-            queue.queue = [];
             this._playNextInQueue(queue);
         }
     }
@@ -135,13 +139,6 @@ class YoutubeManagerSingleton {
         return null;
     }
 
-    shuffleQueue(guild: Guild) {
-        const queue = queues.get(guild.id);
-        if (queue && queue.queue.length) {
-            queue.queue = this._fisherYatesShuffle(queue.queue);
-        }
-    }
-
     clearQueue(guildId: string) {
         const queue = queues.get(guildId);
         if (queue) {
@@ -149,6 +146,29 @@ class YoutubeManagerSingleton {
         }
     }
 
+    shuffleQueue(guildId: string) {
+        const queue = queues.get(guildId);
+        if (queue && queue.queue.length) {
+            queue.queue = this._fisherYatesShuffle(queue.queue);
+        }
+    }
+
+    getCurrentlyPlaying(guildId: string) {
+        const queue = queues.get(guildId);
+        if (queue && queue.currentVideo) {
+            return queue.currentVideo;
+        }
+        return null;
+    }
+
+    setAutoPlay(guildId: string, autoplayFlag: boolean) {
+        const queue = this._getOrCreateQueue(guildId);
+        queue.autoplayEnabled = autoplayFlag;
+    }
+
+    /////////////////////////////////////////
+    // internal helpers
+    /////////////////////////////////////////
     async _connect(channel: VoiceBasedChannel) {
         const conn = joinVoiceChannel({
             guildId: channel.guild.id,
@@ -192,18 +212,16 @@ class YoutubeManagerSingleton {
             queue.player.on(AudioPlayerStatus.Idle, () => {
                 queue.currentVideo = undefined;
 
-                if (queue.queue.length) {
+                if (queue.autoplayEnabled && queue.queue.length) {
                     this._playNextInQueue(queue);
                 }
-            });
-
-            queue.player.on(AudioPlayerStatus.Paused, () => {
-                // queue.isPaused = true;
             });
 
             queue.player.on(AudioPlayerStatus.Playing, () => {
                 queue.currentVideo = video;
             });
+
+            // queue.player.on(AudioPlayerStatus.Paused, () => {});
 
             queue.player.on("error", (e: any) => {
                 console.log("AudioPlayer error:", getErrorMessage(e));
@@ -220,7 +238,6 @@ class YoutubeManagerSingleton {
     async _getPlayableResource(url: string) {
         const stream = ytdl(url, {
             filter: "audioonly",
-
         });
         const resource = createAudioResource(stream, {
             inputType: StreamType.WebmOpus,
@@ -250,6 +267,7 @@ class YoutubeManagerSingleton {
             volume: 50,
             currentVideo: undefined,
             queue: [],
+            autoplayEnabled: true,
         };
 
         queues.set(guildId, newQueue);

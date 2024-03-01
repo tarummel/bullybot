@@ -3,8 +3,8 @@ import { Client, CommandInteraction, SlashCommandBuilder } from "discord.js";
 import { YoutubeManager } from "../youtubeManager";
 
 export const data = new SlashCommandBuilder()
-    .setName("yt_skip")
-    .setDescription("Skip to next in queue");
+    .setName("yt_pause")
+    .setDescription("Pauses the music bot");
 
 export async function execute(client: Client, interaction: CommandInteraction) {
     if (!interaction.guildId) {
@@ -14,7 +14,7 @@ export async function execute(client: Client, interaction: CommandInteraction) {
     YoutubeManager.pause(interaction.guildId);
 
     interaction.reply({
-        content: "Paused (use /yt_start to resume playing)",
+        content: "Pausing (use /yt_start to resume playing)",
         allowedMentions: { repliedUser: false },
     });
 }

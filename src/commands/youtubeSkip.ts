@@ -4,7 +4,7 @@ import { YoutubeManager } from "../youtubeManager";
 
 export const data = new SlashCommandBuilder()
     .setName("yt_skip")
-    .setDescription("Skip to next in queue");
+    .setDescription("Skips whatever is currently playing");
 
 export async function execute(client: Client, interaction: CommandInteraction) {
     if (!interaction.guildId) {

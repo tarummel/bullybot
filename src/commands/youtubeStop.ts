@@ -4,7 +4,7 @@ import { YoutubeManager } from "../youtubeManager";
 
 export const data = new SlashCommandBuilder()
     .setName("yt_stop")
-    .setDescription("Clears the playlist queue");
+    .setDescription("Stops the currently playing audio");
 
 export async function execute(client: Client, interaction: CommandInteraction) {
     if (!interaction.guildId) {

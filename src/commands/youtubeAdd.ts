@@ -6,7 +6,7 @@ const OPTION_NAME = "youtube_url";
 
 export const data = new SlashCommandBuilder()
     .setName("yt_add")
-    .setDescription("Adds a video to the queue")
+    .setDescription("Add a URL to the queue")
     .addStringOption(option => option
         .setName(OPTION_NAME)
         .setDescription("Must be a valid Youtube URL")
@@ -32,7 +32,7 @@ export async function execute(client: Client, interaction: CommandInteraction) {
     const queuedVideo = await YoutubeManager.addToQueue(guild, youtubeUrl as string);
     if (queuedVideo) {
         interaction.reply({
-            content: `Queued: ${queuedVideo.youtubeTitle}`,
+            content: `Queued - ${queuedVideo.youtubeTitle}`,
             allowedMentions: { repliedUser: false },
         });
     } else {

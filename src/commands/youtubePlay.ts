@@ -6,7 +6,7 @@ const OPTION_NAME = "youtube_url"
 
 export const data = new SlashCommandBuilder()
     .setName("yt_play")
-    .setDescription("Immediately plays the given video")
+    .setDescription("Plays the given URL")
     .addStringOption(option => option
         .setName(OPTION_NAME)
         .setDescription("Must be a valid Youtube URL")
