@@ -6,7 +6,7 @@ const OPTION_NAME = "video_index";
 
 export const data = new SlashCommandBuilder()
     .setName("yt_remove")
-    .setDescription("Removes the queued URL (use /yt_queue to find song number)")
+    .setDescription("Remove the queued URL (use /yt_queue to find song number)")
     .addNumberOption(option => option
         .setName(OPTION_NAME)
         .setDescription("Song position as a NUMBER")
@@ -32,7 +32,7 @@ export async function execute(client: Client, interaction: CommandInteraction) {
     const removed = YoutubeManager.removeAtQueue(guild, index as number);
     if (removed) {
         interaction.reply({
-            content: `Removing ${removed.youtubeTitle}`,
+            content: `Removing ${removed.title}`,
             allowedMentions: { repliedUser: false },
         });
     } else {
@@ -40,6 +40,5 @@ export async function execute(client: Client, interaction: CommandInteraction) {
             content: `Nothing in queue found at ${index}`,
             allowedMentions: { repliedUser: false },
         });
-    }
-    
+    }    
 }

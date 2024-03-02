@@ -7,8 +7,8 @@ const MAX_QUEUED_VIDEOS = 20;
 
 type Video = {
     url: string,
-    youtubeVideoId: string,
-    youtubeTitle: string,
+    videoId: string,
+    title: string,
 }
 
 type GuildQueue = {
@@ -191,8 +191,8 @@ class YoutubeManagerSingleton {
             const videoInfo = await ytdl.getBasicInfo(url);
             const video: Video = {
                 url,
-                youtubeVideoId: videoInfo.videoDetails.videoId,
-                youtubeTitle: videoInfo.videoDetails.title,
+                videoId: videoInfo.videoDetails.videoId,
+                title: videoInfo.videoDetails.title,
             };
             return video;
         } catch (error: any) {
@@ -217,13 +217,11 @@ class YoutubeManagerSingleton {
                 }
             });
 
-            queue.player.on(AudioPlayerStatus.Playing, () => {
-                queue.currentVideo = video;
-            });
-
+            // queue.player.on(AudioPlayerStatus.Playing, () => {});
             // queue.player.on(AudioPlayerStatus.Paused, () => {});
 
             queue.player.on("error", (e: any) => {
+                console.log("AudioPlayer error raw:", e);
                 console.log("AudioPlayer error:", getErrorMessage(e));
             });
 
@@ -237,7 +235,9 @@ class YoutubeManagerSingleton {
 
     async _getPlayableResource(url: string) {
         const stream = ytdl(url, {
+            quality: "highestaudio",
             filter: "audioonly",
+            dlChunkSize: 1024 * 1024,
         });
         const resource = createAudioResource(stream, {
             inputType: StreamType.WebmOpus,
@@ -285,7 +285,7 @@ class YoutubeManagerSingleton {
     }
 
     /////////////////////////////////////////
-    // discordjs/voice example adapter
+    // modified discordjs/voice example adapter
     /////////////////////////////////////////
     trackClient(client: Client) {
         if (trackedClients.has(client)) {

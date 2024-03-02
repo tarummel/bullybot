@@ -4,7 +4,7 @@ import { YoutubeManager } from "../youtubeManager";
 
 export const data = new SlashCommandBuilder()
     .setName("yt_stop")
-    .setDescription("Stops the currently playing audio");
+    .setDescription("Stop the current playing audio");
 
 export async function execute(client: Client, interaction: CommandInteraction) {
     if (!interaction.guildId) {
@@ -12,7 +12,7 @@ export async function execute(client: Client, interaction: CommandInteraction) {
     }
 
     interaction.reply({
-        content: "Stopped (use /yt_start to resume playing)",
+        content: "Stopping (use /yt_start to resume playing if autoplay is disabled)",
         allowedMentions: { repliedUser: false },
     });
 

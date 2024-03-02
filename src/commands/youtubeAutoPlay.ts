@@ -6,7 +6,7 @@ const AUTOPLAY = "autoplay";
 
 export const data = new SlashCommandBuilder()
     .setName("yt_autoplay")
-    .setDescription("Enable or disable autoplay")
+    .setDescription("Enable or disable queue autoplay")
     .addIntegerOption(option => option
         .setName(AUTOPLAY)
         .setDescription("Should autoplay?")

@@ -4,7 +4,7 @@ import { YoutubeManager } from "../youtubeManager";
 
 export const data = new SlashCommandBuilder()
     .setName("yt_current")
-    .setDescription("Shows whats playing now");
+    .setDescription("See whats playing now");
 
 export async function execute(client: Client, interaction: CommandInteraction) {
     if (!interaction.guildId) {

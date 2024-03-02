@@ -4,7 +4,7 @@ import { YoutubeManager } from "../youtubeManager";
 
 export const data = new SlashCommandBuilder()
     .setName("yt_shuffle")
-    .setDescription("Shuffles the playlist")
+    .setDescription("Shuffle the queue")
 
 export async function execute(client: Client, interaction: CommandInteraction) {
 

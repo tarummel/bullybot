@@ -3,7 +3,7 @@ import { Client, CommandInteraction, GuildMember, SlashCommandBuilder } from "di
 
 export const data = new SlashCommandBuilder()
     .setName("birthday_add")
-    .setDescription("Input your birthday!")
+    .setDescription("Add your birthday to get notifs on your birthday")
     .addStringOption(option => option
         .setName("first_name")
         .setDescription("first name")

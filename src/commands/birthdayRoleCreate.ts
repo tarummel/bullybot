@@ -3,7 +3,7 @@ import db, { CreatedRoleTypes } from "../dbManager";
 
 export const data = new SlashCommandBuilder()
     .setName("birthday_role_create")
-    .setDescription("Create the required birthday role");
+    .setDescription("Creates the bot-managed birthday role");
 
 export async function execute(client: Client, interaction: CommandInteraction) {
     const roles = db.getCreatedRoles();

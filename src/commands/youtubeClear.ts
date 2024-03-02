@@ -4,7 +4,7 @@ import { YoutubeManager } from "../youtubeManager";
 
 export const data = new SlashCommandBuilder()
     .setName("yt_clear")
-    .setDescription("Clears the playlist queue");
+    .setDescription("Empty the queue");
 
 export async function execute(client: Client, interaction: CommandInteraction) {
     if (!interaction.guildId) {

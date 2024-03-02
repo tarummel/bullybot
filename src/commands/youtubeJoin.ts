@@ -4,7 +4,7 @@ import { YoutubeManager } from "../youtubeManager";
 
 export const data = new SlashCommandBuilder()
     .setName("yt_join")
-    .setDescription("Requests the bot to join your current voice channel");
+    .setDescription("Make the bot join your current voice channel");
 
 export async function execute(client: Client, interaction: CommandInteraction) {
     if (!interaction.guildId) {

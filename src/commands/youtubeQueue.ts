@@ -6,7 +6,7 @@ const MAX_TITLE_SIZE = 61;
 
 export const data = new SlashCommandBuilder()
     .setName("yt_queue")
-    .setDescription("Shows list of queued audio titles");
+    .setDescription("List whats in the queue");
 
 export async function execute(client: Client, interaction: CommandInteraction) {
     if (!interaction.guildId) {
@@ -17,13 +17,13 @@ export async function execute(client: Client, interaction: CommandInteraction) {
     if (queue.queue.length) {
         const lines = [];
         
-        if (queue.currentVideo?.youtubeTitle) {
-            lines.push(`Currently playing: ${queue.currentVideo.youtubeTitle}`);
+        if (queue.currentVideo?.title) {
+            lines.push(`Currently playing: ${queue.currentVideo.title}`);
             lines.push("####################################");
         }
 
         for (let i = 0; i < queue.queue.length; i++) {
-            let title = queue.queue[i].youtubeTitle;
+            let title = queue.queue[i].title;
             if (title.length > MAX_TITLE_SIZE) {
                 title = title.slice(0, MAX_TITLE_SIZE) + "...";
             }

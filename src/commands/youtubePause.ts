@@ -4,7 +4,7 @@ import { YoutubeManager } from "../youtubeManager";
 
 export const data = new SlashCommandBuilder()
     .setName("yt_pause")
-    .setDescription("Pauses the music bot");
+    .setDescription("Pause or unpause the bot");
 
 export async function execute(client: Client, interaction: CommandInteraction) {
     if (!interaction.guildId) {

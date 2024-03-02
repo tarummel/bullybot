@@ -4,7 +4,7 @@ import { YoutubeManager } from "../youtubeManager";
 
 export const data = new SlashCommandBuilder()
     .setName("yt_start")
-    .setDescription("Starts playing from queue");
+    .setDescription("Start playing from queue");
 
 export async function execute(client: Client, interaction: CommandInteraction) {
     if (!interaction.guildId) {
