@@ -4,6 +4,7 @@ import * as coinflip from "./coinflip";
 import * as roll from "./roll";
 import * as magic_8_ball from "./magic8Ball";
 import * as poll from "./poll";
+import * as restart from "./restart";
 
 import * as birthday_add from "./birthdayAdd";
 import * as birthday_delete from "./birthdayDelete";
@@ -36,6 +37,7 @@ export const commands = {
     roll,
     magic_8_ball,
     poll,
+    restart,
     birthday_add,
     birthday_delete,
     birthday_role_create,
