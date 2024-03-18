@@ -1,14 +1,15 @@
-import { ChannelType, Client, Events, GatewayDispatchEvents, GatewayVoiceServerUpdateDispatchData, GatewayVoiceStateUpdateDispatchData, Guild, Snowflake, Status, TextChannel, VoiceBasedChannel, VoiceChannel } from "discord.js";
+import { Client, Events, GatewayDispatchEvents, GatewayVoiceServerUpdateDispatchData, GatewayVoiceStateUpdateDispatchData, Guild, Snowflake, Status, VoiceBasedChannel, VoiceChannel } from "discord.js";
 import { joinVoiceChannel, DiscordGatewayAdapterLibraryMethods, DiscordGatewayAdapterCreator, entersState, VoiceConnectionStatus, VoiceConnection, StreamType, createAudioResource, createAudioPlayer, AudioPlayerStatus, AudioPlayer } from "@discordjs/voice";
 import ytdl from "ytdl-core";
-import { getErrorMessage } from "./helpers";
+import helpers from "./helpers";
 
 const MAX_QUEUED_VIDEOS = 20;
 
 type Video = {
     url: string,
-    videoId: string,
     title: string,
+    author: string,
+    videoId: string,
 }
 
 type GuildQueue = {
@@ -18,7 +19,6 @@ type GuildQueue = {
     player: AudioPlayer | undefined,
     currentVideo: Video | undefined,
     queue: Video[],
-    volume: number,
     autoplayEnabled: boolean,
 }
 
@@ -34,36 +34,33 @@ class YoutubeManagerSingleton {
     // discord slash command actions
     //////////////////////////////////////
     async join(guildId: string, channel: VoiceChannel) {
-        const connection = await this._connect(channel);
         const queue = this._getOrCreateQueue(guildId);
-        queue.voiceConnection = connection;
+        queue.voiceConnection = await this._connect(channel);;
         queue.voiceChannel = channel;
     }
 
     disconnect(guildId: string) {
         const queue = queues.get(guildId);
-        if (queue && queue.voiceConnection) {
-            queue.voiceConnection.destroy();
+        if (queue) {
+            queue.player = undefined;
+            queue.currentVideo = undefined;
+            queue.voiceChannel = undefined;
+            queue.voiceConnection?.destroy();
         }
     }
 
-    async play(guild: Guild, voiceChannel: VoiceChannel, url: string) {
-        const guildId = guild.id;
+    async play(guildId: string, voiceChannel: VoiceChannel, url: string) {
         const queue = this._getOrCreateQueue(guildId);
-
         if (!queue.voiceConnection) {
             queue.voiceConnection = await this._connect(voiceChannel);
-            if(!queue.voiceConnection) {
-                return;
-            }
+            queue.voiceChannel = voiceChannel;
         }
-
-        queue.voiceChannel = voiceChannel;
 
         const video = await this._getYoutubeVideoInfo(url);
         if (!video) {
-            return;
+            return null;
         }
+
         this._playAudio(queue, video);
     }
 
@@ -182,7 +179,7 @@ class YoutubeManagerSingleton {
             return conn;
         } catch (error: any) {
             conn.destroy();
-            console.log("Connection ready state error:", getErrorMessage(error));
+            console.log("Connection ready state error:", helpers.getErrorMessage(error));
         }
     }
 
@@ -191,12 +188,13 @@ class YoutubeManagerSingleton {
             const videoInfo = await ytdl.getBasicInfo(url);
             const video: Video = {
                 url,
-                videoId: videoInfo.videoDetails.videoId,
                 title: videoInfo.videoDetails.title,
+                author: videoInfo.videoDetails.author.name,
+                videoId: videoInfo.videoDetails.videoId,
             };
             return video;
         } catch (error: any) {
-            console.log(getErrorMessage(error));
+            console.log(helpers.getErrorMessage(error));
             return;
         }        
     }
@@ -221,8 +219,8 @@ class YoutubeManagerSingleton {
             // queue.player.on(AudioPlayerStatus.Paused, () => {});
 
             queue.player.on("error", (e: any) => {
-                console.log("AudioPlayer error raw:", e);
-                console.log("AudioPlayer error:", getErrorMessage(e));
+                // console.log("AudioPlayer error raw:", e);
+                console.log("AudioPlayer error:", helpers.getErrorMessage(e));
             });
 
             queue.voiceConnection.subscribe(queue.player);
@@ -241,7 +239,6 @@ class YoutubeManagerSingleton {
         });
         const resource = createAudioResource(stream, {
             inputType: StreamType.WebmOpus,
-            // inlineVolume: true,
         });
 
         return resource;
@@ -264,7 +261,6 @@ class YoutubeManagerSingleton {
             voiceChannel: undefined,
             voiceConnection: undefined,
             player: undefined,
-            volume: 50,
             currentVideo: undefined,
             queue: [],
             autoplayEnabled: true,

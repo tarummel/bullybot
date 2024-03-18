@@ -35,13 +35,7 @@ export async function execute(client: Client, interaction: CommandInteraction) {
         return;
     }
 
-    if (!client || !client.user) {
-        // typescript complains but this should never happen since
-        // the client is only ever null when it's not logged in
-        return;
-    }
-
-    const youtubeUrl = interaction.options.get(OPTION_NAME);
+    const youtubeUrl = interaction.options.get(OPTION_NAME)?.value;
     if (!youtubeUrl) {
         return;
     }
@@ -52,5 +46,5 @@ export async function execute(client: Client, interaction: CommandInteraction) {
     });
 
     // @ts-ignore
-    YoutubeManager.play(guild, voiceChannel, youtubeUrl.value as string);
+    YoutubeManager.play(interaction.guildId, voiceChannel, youtubeUrl);
 }

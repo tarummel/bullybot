@@ -1,6 +1,6 @@
 import { writeFileSync } from "fs";
 import { config } from "./config";
-import { getErrorMessage } from "./helpers";
+import helpers from "./helpers";
 
 type Database = {
     reactionRoleMessages: ReactionRoleMessages;
@@ -14,15 +14,12 @@ type ReactionRoleMessages = {
 
 type ReactionRoleMessage = {
     id: string;
-    name: string;
-    messageId: string;
-    description: string;
     reactionRoles: ReactionRole[];
 };
 
 type ReactionRole = {
     emoji: string;
-    roleIds: string[];
+    roleId: string;
 };
 
 export enum CreatedRoleTypes {
@@ -79,7 +76,7 @@ class dbManager {
         try {
             writeFileSync(this.path, JSON.stringify(this.db, null, 2));
         } catch (error: unknown) {
-            console.log(getErrorMessage(error))
+            console.log(helpers.getErrorMessage(error))
         }
         console.log("Done saving.");
     }
@@ -141,29 +138,31 @@ class dbManager {
     //     return [reactionId];
     // }
     
-    addReactionRoleMessage(messageId: string, name: string, description: string, reactionRoles: ReactionRole[]): ReactionRoleMessage {
+    addReactionRoleMessage(id: string, reactionRoles: ReactionRole[]): ReactionRoleMessage {
         const newReactionRoleMessage: ReactionRoleMessage = {
-            id: this.newId(),
-            messageId: messageId,
-            name: name,
-            description: description,
-            reactionRoles: reactionRoles,
+            id,
+            reactionRoles,
         };
 
         if (!this.db.reactionRoleMessages) {
             this.db.reactionRoleMessages = {};
         }
 
-        this.db.reactionRoleMessages[messageId] = newReactionRoleMessage;
+        this.db.reactionRoleMessages[id] = newReactionRoleMessage;
         this.dirty = true;
         return newReactionRoleMessage;
     }
 
-    addReactionRole(messageId: string, emoji: string, roleIds: string[]): ReactionRole {
+    addReactionRole(messageId: string, emoji: string, roleId: string): ReactionRole {
         const newReactionRole: ReactionRole = {
-            emoji: emoji,
-            roleIds: roleIds,
+            emoji,
+            roleId,
         };
+
+        if (!this.db.reactionRoleMessages) {
+            this.db.reactionRoleMessages = {};
+        }
+
         const copy = this.db.reactionRoleMessages[messageId].reactionRoles;
         copy.push(newReactionRole);
         this.db.reactionRoleMessages[messageId].reactionRoles = copy;
@@ -217,10 +216,17 @@ class dbManager {
         return true;
     }
 
-    // deleteReactionRole(messageId: string): boolean {
-    //     delete this.db[REACTION_ROLE_MESSAGES][messageId].reactionRoleIds = {};
-    //     return true;
-    // }
+    deleteReactionRole(messageId: string, emoji: string): boolean {
+        const message = this.getReactionRoleMessage(messageId);
+        for (let i = 0; i < message.reactionRoles.length; i++) {
+            if (message.reactionRoles[i].emoji === emoji) {
+                message.reactionRoles.slice(i, 1);
+                return true;
+            }
+        }
+
+        return false;
+    }
 
     // deleteCreatedRole(type: CreatedRoleTypes, guildId: string) {
 

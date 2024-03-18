@@ -11,8 +11,6 @@ import * as birthday_delete from "./birthdayDelete";
 import * as birthday_role_create from "./birthdayRoleCreate";
 import * as birthday_role_delete from "./birthdayRoleDelete";
 
-// import * as create_reaction_role from "./createReactionRole";
-
 import * as yt_add from "./youtubeAdd";
 import * as yt_autoplay from "./youtubeAutoPlay";
 import * as yt_clear from "./youtubeClear";
@@ -28,6 +26,14 @@ import * as yt_skip from "./youtubeSkip";
 import * as yt_start from "./youtubeStart";
 import * as yt_stop from "./youtubeStop";
 
+import * as rr_build from "./rrBuild";
+import * as rr_add from "./rrAdd";
+import * as rr_remove from "./rrRemove";
+import * as rr_title from "./rrTitle";
+import * as rr_description from "./rrDescription";
+import * as rr_color from "./rrColor";
+import * as rr_destroy from "./rrDestroy";
+
 // the order here controls the order of commands listed with /help
 // exported name must match the /command_name
 export const commands = {
@@ -42,7 +48,6 @@ export const commands = {
     birthday_delete,
     birthday_role_create,
     birthday_role_delete,
-    // create_reaction_role,
     yt_join,
     yt_disconnect,
     yt_current,
@@ -57,4 +62,11 @@ export const commands = {
     yt_clear,
     yt_shuffle,
     yt_autoplay,
+    rr_build,
+    rr_destroy,
+    rr_add,
+    rr_remove,
+    rr_title,
+    rr_description,
+    rr_color,
 };
