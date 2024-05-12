@@ -40,7 +40,7 @@ export async function execute(client: Client, interaction: CommandInteraction) {
         return;
     }
 
-    interaction.reply({
+    await interaction.reply({
         content: "Playing...",
         allowedMentions: { repliedUser: false },
     });

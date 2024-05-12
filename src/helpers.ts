@@ -1,6 +1,7 @@
 import { ChannelType, Client, Guild, TextChannel } from "discord.js";
 import db, { CreatedRoleTypes } from "./dbManager";
 import cron from "node-cron";
+import axios from "axios";
 
 function getErrorMessage(error: unknown): string {
     let msg;
@@ -121,6 +122,27 @@ function startBirthdayCronjob(client: Client) {
     });
 }
 
+function startTwitchOnlineCronjob(client: Client) {
+    cron.schedule("*/1 * * * *", async () => {
+        console.log("running");
+        const nickname = "keychaindasdada";
+        try {
+            const response = await axios.request({
+                method: "HEAD",
+                url: `https://static-cdn.jtvnw.net/previews-ttv/live_user_${nickname}-1x1.jpg`,
+                maxRedirects: 0,
+                validateStatus: function(status) {
+                    return status == 200 || status == 302
+                }
+            });
+        } catch (e: unknown) {
+            console.error("twitch status error", e);
+        }
+
+        
+    });
+}
+
 const newlineRegex = /\\n/g;
 function injectEmbedNewlines(text: string) {
     return text.replace(newlineRegex, "\n");
@@ -132,5 +154,6 @@ export default {
     replaceRedditUrls,
     replaceTiktokUrls,
     startBirthdayCronjob,
+    startTwitchOnlineCronjob,
     injectEmbedNewlines,
 };

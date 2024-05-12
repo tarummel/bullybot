@@ -11,20 +11,21 @@ import * as birthday_delete from "./birthdayDelete";
 import * as birthday_role_create from "./birthdayRoleCreate";
 import * as birthday_role_delete from "./birthdayRoleDelete";
 
-import * as yt_add from "./youtubeAdd";
-import * as yt_autoplay from "./youtubeAutoPlay";
-import * as yt_clear from "./youtubeClear";
-import * as yt_current from "./youtubeCurrent";
-import * as yt_disconnect from "./youtubeDisconnect";
-import * as yt_join from "./youtubeJoin";
-import * as yt_pause from "./youtubePause";
-import * as yt_play from "./youtubePlay";
-import * as yt_queue from "./youtubeQueue";
-import * as yt_remove from "./youtubeRemove";
-import * as yt_shuffle from "./youtubeShuffle";
-import * as yt_skip from "./youtubeSkip";
-import * as yt_start from "./youtubeStart";
-import * as yt_stop from "./youtubeStop";
+import * as yt_add from "./ytAdd";
+import * as yt_autoplay from "./ytAutoPlay";
+import * as yt_clear from "./ytClear";
+import * as yt_current from "./ytCurrent";
+import * as yt_disconnect from "./ytDisconnect";
+import * as yt_join from "./ytJoin";
+import * as yt_pause from "./ytPause";
+import * as yt_play from "./ytPlay";
+import * as yt_queue from "./ytQueue";
+import * as yt_remove from "./ytRemove";
+import * as yt_shuffle from "./ytShuffle";
+import * as yt_skip from "./ytSkip";
+import * as yt_start from "./ytStart";
+import * as yt_stop from "./ytStop";
+import * as yt_search from "./ytSearch";
 
 import * as rr_build from "./rrBuild";
 import * as rr_add from "./rrAdd";
@@ -61,6 +62,7 @@ export const commands = {
     yt_skip,
     yt_clear,
     yt_shuffle,
+    // yt_search,
     yt_autoplay,
     rr_build,
     rr_destroy,

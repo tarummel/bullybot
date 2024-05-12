@@ -2,13 +2,17 @@ import { Client, Events, GatewayDispatchEvents, GatewayVoiceServerUpdateDispatch
 import { joinVoiceChannel, DiscordGatewayAdapterLibraryMethods, DiscordGatewayAdapterCreator, entersState, VoiceConnectionStatus, VoiceConnection, StreamType, createAudioResource, createAudioPlayer, AudioPlayerStatus, AudioPlayer } from "@discordjs/voice";
 import ytdl from "ytdl-core";
 import helpers from "./helpers";
+import axios from "axios";
+import { config } from "./config";
 
 const MAX_QUEUED_VIDEOS = 20;
 
 type Video = {
-    url: string,
-    title: string,
     author: string,
+    title: string,
+    description: string,
+    url: string,
+    channelId: string,
     videoId: string,
 }
 
@@ -56,7 +60,7 @@ class YoutubeManagerSingleton {
             queue.voiceChannel = voiceChannel;
         }
 
-        const video = await this._getYoutubeVideoInfo(url);
+        const video = await this._searchYoutubeForVideo(url);
         if (!video) {
             return null;
         }
@@ -110,7 +114,7 @@ class YoutubeManagerSingleton {
 
     async addToQueue(guild: Guild, url: string) {
         const queue = this._getOrCreateQueue(guild.id);
-        const video = await this._getYoutubeVideoInfo(url);
+        const video = await this._searchYoutubeForVideo(url);
         if (!video) {
             return;
         }
@@ -163,6 +167,13 @@ class YoutubeManagerSingleton {
         queue.autoplayEnabled = autoplayFlag;
     }
 
+    async search(guildId: string, keywordsOrUrl: string) {
+        const video = this._searchYoutubeForVideo(keywordsOrUrl);
+        return video;
+    }
+
+    
+
     /////////////////////////////////////////
     // internal helpers
     /////////////////////////////////////////
@@ -183,20 +194,45 @@ class YoutubeManagerSingleton {
         }
     }
 
-    async _getYoutubeVideoInfo(url: string) {
-        try {
-            const videoInfo = await ytdl.getBasicInfo(url);
-            const video: Video = {
-                url,
-                title: videoInfo.videoDetails.title,
-                author: videoInfo.videoDetails.author.name,
-                videoId: videoInfo.videoDetails.videoId,
-            };
-            return video;
-        } catch (error: any) {
-            console.log(helpers.getErrorMessage(error));
-            return;
-        }        
+    async _searchYoutubeForVideo(searchTextOrUrl: string) {
+        if (!config.isYoutubeAPIAvailable) {
+            console.warn("No Youtube API Key! Skipping search for " + searchTextOrUrl);
+            return null;
+        }
+
+        const response = await axios.get("https://www.googleapis.com/youtube/v3/search", {
+            headers: {
+                // Authorization: `Bearer [${config.YOUTUBE_ACCESS_KEY}]`,
+                Accept: "application/json",
+            },
+            params: {
+                part: "snippet",
+                maxResults: 1,
+                q: encodeURIComponent(searchTextOrUrl),
+                safeSearch: "none",
+                type: "video",
+                prettyPrint: true,
+                key: config.YOUTUBE_API_KEY,
+            },
+        });
+
+        if (!response.data.items || response.data.items.length < 1) {
+            return null;
+        }
+
+        const item = response.data.items[0];
+        const { videoId } = item.id;
+        const { title, description, channelId, channelTitle } = item.snippet;
+        const video: Video = {
+            url: "https://www.youtube.com/watch?v=" + videoId,
+            title,
+            author: channelTitle,
+            description,
+            channelId,
+            videoId,
+        };
+
+        return video;
     }
 
     async _playAudio(queue: GuildQueue, video: Video) {

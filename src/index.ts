@@ -57,18 +57,22 @@ client.on(Events.MessageCreate, async (message) => {
     }
 });
 
-client.on(Events.MessageDelete, async (message) => {
-    // ignore DMs
-    if (!message.guild) {
-        return;
-    }
+// client.on(Events.MessageDelete, async (message) => {
+    // if (message.partial) {
+    //     await message.fetch(true);
+    // }
 
-    if (db.getReactionRoleMessage(message.id)) {
-        console.log(`Reaction Role Message ${message.id} deleted, clearing from DB`)
-        db.deleteReactionRoleMessage(message.id);
-        db.save();
-    }
-});
+    // // ignore DMs
+    // if (!message.guild) {
+    //     return;
+    // }
+
+    // if (db.getReactionRoleMessage(message.id)) {
+    //     console.log(`Reaction Role Message ${message.id} deleted, clearing from DB`)
+    //     db.deleteReactionRoleMessage(message.id);
+    //     db.save();
+    // }
+// });
 
 async function handleMessageReaction(type: string, reaction: MessageReaction | PartialMessageReaction, user: User | PartialUser) {
     // sometimes Discord sends a partial which we need to check for
@@ -168,19 +172,6 @@ client.on(Events.InteractionCreate, async (interaction) => {
     }
 });
 
-// function sleep(delay: number): Promise<any> {
-//     return new Promise((resolve) => setTimeout(resolve, delay));
-// }
-
-// function reconnect() {
-//     console.warn("Destroying old session");
-//     client.destroy().then(() => {
-//         console.warn(`Waiting ${RETRY_DELAY / 1000}s...`);
-//         sleep(RETRY_DELAY);
-//         client.login(config.TOKEN);
-//     });
-// }
-
 // Runs when the client is connected and ready
 client.once(Events.ClientReady, async () => {
     console.log("Discord bot ready");
@@ -198,6 +189,9 @@ client.once(Events.ClientReady, async () => {
 
     console.log("Starting birthday cronjob...");
     helpers.startBirthdayCronjob(client);
+
+    console.log("Starting Twitch status cronjob...");
+    helpers.startTwitchOnlineCronjob(client);
 });
 
 async function main() {

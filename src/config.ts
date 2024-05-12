@@ -1,7 +1,7 @@
 import "dotenv/config";
 
 const NODE_ENV_STATES = ["development", "staging", "production"];
-const { NODE_ENV, TOKEN, APPLICATION_ID, DB_PATH } = process.env;
+const { NODE_ENV, TOKEN, APPLICATION_ID, DB_PATH, YOUTUBE_API_KEY } = process.env;
 
 if (!NODE_ENV) {
     throw new ReferenceError("NODE_ENV not specified");
@@ -19,8 +19,21 @@ if (!DB_PATH) {
     throw new ReferenceError("DB_PATH not specified");
 }
 
+if (!YOUTUBE_API_KEY) {
+    console.warn("WARNING! YOUTUBE_API_KEY not found in .env!");
+}
+
+// if (!YOUTUBE_ACCESS_KEY) {
+//     console.warn("WARNING! YOUTUBE_ACCESS_KEY not found in .env!")
+// }
+
+const isYoutubeAPIAvailable = !!YOUTUBE_API_KEY; // && !!YOUTUBE_ACCESS_KEY;
+
 export const config = {
     TOKEN,
     APPLICATION_ID,
     DB_PATH,
+    isYoutubeAPIAvailable,
+    YOUTUBE_API_KEY,
+    // YOUTUBE_ACCESS_KEY,
 };
