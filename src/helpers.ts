@@ -35,7 +35,7 @@ const twitterRegex = /(https:\/\/(twitter|x)\.com\/[a-zA-Z0-9_]{1,15}\/status\/[
 function replaceTwitterUrls(messageContent: string): string[] {
     const oldUrls = _findByRegex(twitterRegex, messageContent);
     return oldUrls.map((o) => {
-        return _replaceUrlDomain(o, "https://vxtwitter.com/")
+        return _replaceUrlDomain(o, "https://fxtwitter.com/")
     });
 }
 
