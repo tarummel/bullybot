@@ -39,17 +39,15 @@ class YoutubeManagerSingleton {
     //////////////////////////////////////
     async join(guildId: string, channel: VoiceChannel) {
         const queue = this._getOrCreateQueue(guildId);
-        queue.voiceConnection = await this._connect(channel);;
+        queue.voiceConnection = await this._connect(channel);
         queue.voiceChannel = channel;
     }
 
     disconnect(guildId: string) {
         const queue = queues.get(guildId);
         if (queue) {
-            queue.player = undefined;
-            queue.currentVideo = undefined;
-            queue.voiceChannel = undefined;
             queue.voiceConnection?.destroy();
+            queues.delete(guildId);
         }
     }
 

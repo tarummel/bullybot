@@ -124,7 +124,6 @@ function startBirthdayCronjob(client: Client) {
 
 function startTwitchOnlineCronjob(client: Client) {
     cron.schedule("*/1 * * * *", async () => {
-        console.log("running");
         const nickname = "keychaindasdada";
         try {
             const response = await axios.request({

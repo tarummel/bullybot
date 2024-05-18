@@ -1,7 +1,13 @@
 import "dotenv/config";
 
 const NODE_ENV_STATES = ["development", "staging", "production"];
-const { NODE_ENV, TOKEN, APPLICATION_ID, DB_PATH, YOUTUBE_API_KEY } = process.env;
+const { 
+    NODE_ENV, TOKEN, 
+    APPLICATION_ID, 
+    DB_PATH, 
+    YOUTUBE_API_KEY, 
+    W2G_URL 
+} = process.env;
 
 if (!NODE_ENV) {
     throw new ReferenceError("NODE_ENV not specified");
@@ -27,6 +33,10 @@ if (!YOUTUBE_API_KEY) {
 //     console.warn("WARNING! YOUTUBE_ACCESS_KEY not found in .env!")
 // }
 
+if (!W2G_URL) {
+    console.warn("WARNING: W2G_URL not found in .env. Corresponding /w2g is disabled")
+}
+
 const isYoutubeAPIAvailable = !!YOUTUBE_API_KEY; // && !!YOUTUBE_ACCESS_KEY;
 
 export const config = {
@@ -36,4 +46,5 @@ export const config = {
     isYoutubeAPIAvailable,
     YOUTUBE_API_KEY,
     // YOUTUBE_ACCESS_KEY,
+    W2G_URL,
 };

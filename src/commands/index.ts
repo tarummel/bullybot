@@ -35,6 +35,8 @@ import * as rr_description from "./rrDescription";
 import * as rr_color from "./rrColor";
 import * as rr_destroy from "./rrDestroy";
 
+import * as w2g from "./w2g";
+
 // the order here controls the order of commands listed with /help
 // exported name must match the /command_name
 export const commands = {
@@ -71,4 +73,5 @@ export const commands = {
     rr_title,
     rr_description,
     rr_color,
+    w2g,
 };
