@@ -6,8 +6,14 @@ export const data = new SlashCommandBuilder()
     .setDescription("Posts the permanent w2g URL")
 
 export async function execute(client: Client, interaction: CommandInteraction) {
-    const content = config.W2G_URL ? config.W2G_URL : "Looks like the Bot didn't set up the w2g like a clown"
-    await interaction.reply({
-        content: config.W2G_URL,
-    });
+    if (config.W2G_URL) {
+        await interaction.reply({
+            content: config.W2G_URL,
+        });
+    } else {
+        await interaction.reply({
+            content: "Error: Missing W2G_URL. If you see this then complain to Taylor.",
+            allowedMentions: { repliedUser: false },
+        });
+    }
 }
