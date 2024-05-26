@@ -41,20 +41,19 @@ client.on(Events.MessageCreate, async (message) => {
         return;
     }
 
-    try {
-        const urlsToReply = helpers.replaceAllSpecialUrls(message.content);
-        if (urlsToReply.length) {
-            console.log(`Changed URL(s) to [${urlsToReply}]`);
-            await message.reply({
-                content: urlsToReply.join(" "),
-                allowedMentions: { repliedUser: false },
-            });
-            await message.suppressEmbeds(true);
-        }
-    } catch (e: any) {
-        console.log(helpers.getErrorMessage(e))
+    const urlsToReply = helpers.replaceAllSpecialUrls(message.content);
+    if (urlsToReply.length) {
+        console.log(`Changed URL(s) to [${urlsToReply}]`);
+        await message.reply({
+            content: urlsToReply.join(" "),
+            allowedMentions: { repliedUser: false },
+        });
+
+        message.suppressEmbeds(true);
+        setTimeout(() => {
+            message.suppressEmbeds(true);
+        }, 3000);
     }
-    
 });
 
 // client.on(Events.MessageDelete, async (message) => {

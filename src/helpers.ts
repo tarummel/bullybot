@@ -56,7 +56,6 @@ const TIKTOK_REGEX = /https:\/\/(www\.)?tiktok\.com\/@[a-zA-Z0-9_]{1,24}\/video\
 
 function replaceAllSpecialUrls(messageContent: string): string[] {
     const filtered = filterHiddenContent(messageContent);
-    console.log("filtered", filtered);
     let u: string[] = [];
     u = u.concat(_findAndReplaceUrls(TWITTER_REGEX, filtered, "https://fxtwitter.com/"));
     u = u.concat(_findAndReplaceUrls(REDDIT_REGEX, filtered, "https://rxddit.com/"));
