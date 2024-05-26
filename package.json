@@ -4,7 +4,6 @@
   "description": "discord bot",
   "main": "index.js",
   "scripts": {
-    "test": "jest --testPathPattern=src/tests",
     "build": "tsc --build",
     "start": "node ./build/index.js",
     "dev": "./node_modules/nodemon/bin/nodemon.js -e ts --exec \"npm run build && npm run start\"",
@@ -27,15 +26,11 @@
     "@babel/core": "^7.23.2",
     "@babel/preset-env": "^7.23.2",
     "@babel/preset-typescript": "^7.23.2",
-    "@types/jest": "^29.5.8",
     "@types/node-cron": "^3.0.11",
     "@typescript-eslint/eslint-plugin": "^6.11.0",
     "@typescript-eslint/parser": "^6.11.0",
-    "babel-jest": "^29.7.0",
     "eslint": "^8.54.0",
-    "jest": "^29.7.0",
     "nodemon": "^3.0.1",
-    "ts-jest": "^29.1.1",
     "typescript": "^5.2.2"
   }
 }

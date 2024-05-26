@@ -41,20 +41,20 @@ client.on(Events.MessageCreate, async (message) => {
         return;
     }
 
-    // filter message for special URLs to redirect to for better embeds
-    let urlsToReply: string[] = [];
-    urlsToReply = urlsToReply.concat(helpers.replaceTwitterUrls(message.content));
-    urlsToReply = urlsToReply.concat(helpers.replaceRedditUrls(message.content));
-    urlsToReply = urlsToReply.concat(helpers.replaceTiktokUrls(message.content));
-
-    if (urlsToReply.length) {
-        console.log(`Changed URL(s) to [${urlsToReply}]`);
-        await message.reply({
-            content: urlsToReply.join(" "),
-            allowedMentions: { repliedUser: false },
-        });
-        await message.suppressEmbeds(true);
+    try {
+        const urlsToReply = helpers.replaceAllSpecialUrls(message.content);
+        if (urlsToReply.length) {
+            console.log(`Changed URL(s) to [${urlsToReply}]`);
+            await message.reply({
+                content: urlsToReply.join(" "),
+                allowedMentions: { repliedUser: false },
+            });
+            await message.suppressEmbeds(true);
+        }
+    } catch (e: any) {
+        console.log(helpers.getErrorMessage(e))
     }
+    
 });
 
 // client.on(Events.MessageDelete, async (message) => {
@@ -197,7 +197,7 @@ client.once(Events.ClientReady, async () => {
 async function main() {
     console.log("Starting discord bot");
     await client.login(config.TOKEN);
-    console.log("Exitting discord bot");
+    console.log("Exiting discord bot");
 }
 
 main();

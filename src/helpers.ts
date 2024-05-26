@@ -19,47 +19,50 @@ function getErrorMessage(error: unknown): string {
     return msg;
 }
 
-function _findByRegex(regex: RegExp, content: string): string[] {
-    return content.match(regex) || [];
-}
-
-const KEY = ".com/";
-function _replaceUrlDomain(url: string, newDomain: string): string {
-    const shift = url.indexOf(KEY) + KEY.length;
-    return newDomain + url.slice(shift);
-}
-
-// https://twitter.com/[username]/status/contentId/
-const twitterRegex = /(https:\/\/(twitter|x)\.com\/[a-zA-Z0-9_]{1,15}\/status\/[0-9]{19})/g;
-
-function replaceTwitterUrls(messageContent: string): string[] {
-    const oldUrls = _findByRegex(twitterRegex, messageContent);
-    return oldUrls.map((o) => {
-        return _replaceUrlDomain(o, "https://fxtwitter.com/")
+const TARGET_KEY = ".com/"
+function _findAndReplaceUrls(regex: RegExp, content: string, replacementUrl: string) : string[] {
+    const oldUrls = content.match(regex) || [];
+    return oldUrls.map((url) => {
+        const shift = url.indexOf(TARGET_KEY) + TARGET_KEY.length;
+        return replacementUrl + url.slice(shift);
     });
 }
 
+function filterHiddenContent(messageContent: string): string {
+    let copy = messageContent;
+    let left = -1;
+    let right = -1;
+    while (true) {
+        left = copy.indexOf("||");
+        if (left != -1) {
+            right = copy.indexOf("||", left + 2);
+            if (right != -1) {
+                copy = copy.slice(0, left) + copy.slice(right + 1);
+                continue;
+            }
+        }
+        break;
+    }
+    
+    return copy;
+}
+
+// https://x.com/[username]/status/contentId/
+const TWITTER_REGEX = /(https:\/\/(twitter|x)\.com\/[a-zA-Z0-9_]{1,15}\/status\/[0-9]{19})/g;
 // https://reddit.com/r/[subredditName]/comments/[commentId]/[contentId]/
-const redditRegex = /(https:\/\/(www\.)?)reddit\.com\/r\/[a-zA-Z0-9_]{3,21}\/comments\/[a-z0-9]{7}\/[a-zA-Z0-9]*/g;
-
-function replaceRedditUrls(messageContent: string): string[] {
-    const oldUrls = _findByRegex(redditRegex, messageContent);
-    return oldUrls.map((o) => {
-        return _replaceUrlDomain(o, "https://rxddit.com/")
-    });
-}
-
+const REDDIT_REGEX = /(https:\/\/(www\.)?)reddit\.com\/r\/[a-zA-Z0-9_]{3,21}\/comments\/[a-z0-9]{7}\/[a-zA-Z0-9]*/g;
 // https://tiktok.com/@[username]/video/[contentId]/
-const tiktokRegex = /https:\/\/(www\.)?tiktok\.com\/@[a-zA-Z0-9_]{1,24}\/video\/[0-9]{19}/g;
+const TIKTOK_REGEX = /https:\/\/(www\.)?tiktok\.com\/@[a-zA-Z0-9_]{1,24}\/video\/[0-9]{19}/g;
 
-function replaceTiktokUrls(messageContent: string): string[] {
-    const oldUrls = _findByRegex(tiktokRegex, messageContent);
-    return oldUrls.map((o) => {
-        return _replaceUrlDomain(o, "https://vxtiktok.com/")
-    });
+function replaceAllSpecialUrls(messageContent: string): string[] {
+    const filtered = filterHiddenContent(messageContent);
+    console.log("filtered", filtered);
+    let u: string[] = [];
+    u = u.concat(_findAndReplaceUrls(TWITTER_REGEX, filtered, "https://fxtwitter.com/"));
+    u = u.concat(_findAndReplaceUrls(REDDIT_REGEX, filtered, "https://rxddit.com/"));
+    u = u.concat(_findAndReplaceUrls(TIKTOK_REGEX, filtered, "https://vxtiktok.com/"));
+    return u;
 }
-
-export
 
 function startBirthdayCronjob(client: Client) {
     cron.schedule("0 * * * *", async () => {
@@ -138,7 +141,7 @@ function startTwitchOnlineCronjob(client: Client) {
             console.error("twitch status error", e);
         }
 
-        
+
     });
 }
 
@@ -149,9 +152,7 @@ function injectEmbedNewlines(text: string) {
 
 export default {
     getErrorMessage,
-    replaceTwitterUrls,
-    replaceRedditUrls,
-    replaceTiktokUrls,
+    replaceAllSpecialUrls,
     startBirthdayCronjob,
     startTwitchOnlineCronjob,
     injectEmbedNewlines,
