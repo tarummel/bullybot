@@ -2,13 +2,13 @@ import { Client, CommandInteraction, SlashCommandBuilder } from "discord.js";
 
 import { YoutubeManager } from "../youtubeManager";
 
-const SEARCH_OPTION = "search";
+const OPTION_NAME = "keywords_or_url";
 
 export const data = new SlashCommandBuilder()
     .setName("yt_search")
     .setDescription("Search for a video by keywords or Youtube URL")
     .addStringOption(option => option
-        .setName(SEARCH_OPTION)
+        .setName(OPTION_NAME)
         .setDescription("Space-seperated list of keywords or a valid Youtube URL")
         .setRequired(true)
     );
@@ -18,12 +18,12 @@ export async function execute(client: Client, interaction: CommandInteraction) {
         return;
     }
 
-    const keywordsOrUrl = interaction.options.get(SEARCH_OPTION)?.value as string;
+    const keywordsOrUrl = interaction.options.get(OPTION_NAME)?.value as string;
     if (!keywordsOrUrl) {
         return;
     }
 
-    const video = await YoutubeManager.getVideoMetaDataByUrl(keywordsOrUrl);
+    const video = await YoutubeManager.getVideoMetaData(keywordsOrUrl);
 
     if (video) {
         const lines: string[] = [];

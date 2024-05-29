@@ -3,15 +3,16 @@ import { Client, CommandInteraction, SlashCommandBuilder } from "discord.js";
 import { YoutubeManager } from "../youtubeManager";
 import helpers from "../helpers";
 
-const OPTION_NAME = "youtube_url"
+const OPTION_NAME = "keywords_or_url";
 
 export const data = new SlashCommandBuilder()
     .setName("yt_play")
     .setDescription("Play a video by search keywords or Youtube URL")
     .addStringOption(option => option
         .setName(OPTION_NAME)
-        .setDescription("Space-seperated list of keywords or a valid Youtube URL")
+        .setDescription("Space-seperated list of keywords or Youtube URL")
         .setRequired(true)
+        .setMinLength(1)
     );
 
 export async function execute(client: Client, interaction: CommandInteraction) {
@@ -36,27 +37,21 @@ export async function execute(client: Client, interaction: CommandInteraction) {
         return;
     }
 
-    const youtubeUrl = interaction.options.get(OPTION_NAME)?.value as string;
-    if (!youtubeUrl.length) {
-        interaction.reply({
-            content: "Invalid URL?",
-            allowedMentions: { repliedUser: false },
-        });
-    }
+    const keywordsOrUrl = interaction.options.get(OPTION_NAME)?.value as string;
+    const video = await YoutubeManager.getVideoMetaData(keywordsOrUrl);
 
-    const video = await YoutubeManager.getVideoMetaDataByUrl(youtubeUrl);
-
-    if (video) {
-        interaction.reply({
-            content: `Now playing - **${video.title}**`,
-            allowedMentions: { repliedUser: false },
-        });
-    } else {
+    if (!video) {
         interaction.reply({
             content: "No results found :(",
             allowedMentions: { repliedUser: false },
         });
+        return;
     }
+
+    interaction.reply({
+        content: `Now playing - **${video.title}**`,
+        allowedMentions: { repliedUser: false },
+    });
 
     try {
         // @ts-ignore

@@ -53,8 +53,8 @@ class YoutubeManagerSingleton {
         }
     }
 
-    async play(guildId: string, voiceChannel: VoiceChannel, url: string) {
-        const video = await this.getVideoMetaDataByUrl(url)
+    async play(guildId: string, voiceChannel: VoiceChannel, keyworksOrUrl: string) {
+        const video = await this.getVideoMetaData(keyworksOrUrl)
         if (!video) {
             return;
         }
@@ -63,6 +63,7 @@ class YoutubeManagerSingleton {
 
     async playVideo(guildId: string, voiceChannel: VoiceChannel, video: Video) {
         const queue = this._getOrCreateQueue(guildId);
+
         if (!queue.voiceConnection) {
             queue.voiceConnection = await this._connect(voiceChannel);
             // idk
@@ -74,9 +75,11 @@ class YoutubeManagerSingleton {
 
         if (!queue.player) {
             queue.player = createAudioPlayer();
+            queue.voiceConnection.subscribe(queue.player);
 
             queue.player.on(AudioPlayerStatus.Idle, () => {
                 queue.currentVideo = undefined;
+
                 const timeout: ReturnType<typeof setTimeout> = setTimeout(() => {
                     this.disconnect(guildId);
                 }, IDLE_TIMEOUT);
@@ -101,7 +104,6 @@ class YoutubeManagerSingleton {
             queue.timeout = undefined;
         }
 
-        queue.voiceConnection.subscribe(queue.player);
         const resource = await this._getPlayableAudioResource(video.url);
         queue.currentVideo = video;
         queue.player.play(resource);
@@ -151,12 +153,12 @@ class YoutubeManagerSingleton {
         }
     }
 
-    async addToQueue(guild: Guild, url: string) {
+    async addToQueue(guild: Guild, keyworksOrUrl: string) {
         const queue = this._getOrCreateQueue(guild.id);
         // if (queue.queue.length > MAX_QUEUED_VIDEOS) {
         //     return;
         // }
-        const video = await this.getVideoMetaDataByUrl(url);
+        const video = await this.getVideoMetaData(keyworksOrUrl);
         if (!video) {
             return;
         }
@@ -222,6 +224,7 @@ class YoutubeManagerSingleton {
                 q: encodeURIComponent(keywords),
                 safeSearch: "none",
                 type: "video",
+                eventType: "completed",
                 prettyPrint: true,
                 key: config.YOUTUBE_API_KEY,
             },
@@ -289,7 +292,7 @@ class YoutubeManagerSingleton {
         return video;
     }
 
-    async getVideoMetaDataByUrl(keywordsOrUrl: string) {
+    async getVideoMetaData(keywordsOrUrl: string) {
         if (!config.isYoutubeAPIAvailable) {
             console.warn("No Youtube API Key! Skipping search for " + keywordsOrUrl);
             return null;
