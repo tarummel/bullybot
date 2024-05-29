@@ -4,6 +4,7 @@ import { commands } from "./commands";
 import { config } from "./config";
 import db from "./dbManager";
 import helpers from "./helpers";
+import { YoutubeManager } from "./youtubeManager";
 
 const client = new Client({
     intents: [
@@ -52,7 +53,7 @@ client.on(Events.MessageCreate, async (message) => {
         message.suppressEmbeds(true);
         setTimeout(() => {
             message.suppressEmbeds(true);
-        }, 3000);
+        }, 2500);
     }
 });
 
@@ -139,28 +140,34 @@ async function handleMessageReaction(type: string, reaction: MessageReaction | P
     }
 }
 
-// When someone reactions to a message
 client.on(Events.MessageReactionAdd, async (reaction, user) => {
     handleMessageReaction("add", reaction, user);
 });
 
-// When someone removes their reaction
 client.on(Events.MessageReactionRemove, async (reaction, user) => {
     handleMessageReaction("remove", reaction, user);
 });
 
-// On any Guild Member change
-// client.on(Events.GuildMemberUpdate, async (oldMember, newMember) => {
-//     return;
-// });
+// when users join/leave channel
+client.on(Events.VoiceStateUpdate, (oldState, newState) => {
+    const clientId = client.user?.id;
+    if(!clientId || !oldState.channel) {
+        return;
+    }
 
-// when initializing joining a server
+    // disconnect itself if it's the last user in the voice channel
+    if (oldState.channel.members.size == 1 && oldState.channel.members.get(clientId)) {
+        YoutubeManager.disconnect(newState.guild.id);
+    }
+});
+
+// when initially joining a server
 client.on(Events.GuildCreate, async (guild) => {
     console.log("Adding commands to new guild ID:", guild.id);
     await deployCommands({ guildId: guild.id });
 });
 
-// are /commands like /tableflip
+// event triggered when /commands like /tableflip are inputted
 client.on(Events.InteractionCreate, async (interaction) => {
     if (interaction.isCommand()) {
         const { commandName } = interaction;
@@ -171,7 +178,6 @@ client.on(Events.InteractionCreate, async (interaction) => {
     }
 });
 
-// Runs when the client is connected and ready
 client.once(Events.ClientReady, async () => {
     console.log("Discord bot ready");
 
@@ -181,11 +187,12 @@ client.once(Events.ClientReady, async () => {
         return;
     }
 
-    for (let guildId of guildIds) {
+    for (const guildId of guildIds) {
         console.log("Refreshed Guild: ", guildId);
         await deployCommands({ guildId: guildId});
     }
 
+    // start jobs here
     console.log("Starting birthday cronjob...");
     helpers.startBirthdayCronjob(client);
 
@@ -194,9 +201,12 @@ client.once(Events.ClientReady, async () => {
 });
 
 async function main() {
+    // process.on("SIGINT", function() {
+    //     console.log("CTRL+C detected - Exiting");
+    // });
+
     console.log("Starting discord bot");
     await client.login(config.TOKEN);
-    console.log("Exiting discord bot");
 }
 
 main();

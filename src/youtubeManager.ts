@@ -6,6 +6,7 @@ import axios from "axios";
 import { config } from "./config";
 
 const MAX_QUEUED_VIDEOS = 20;
+const IDLE_TIMEOUT = 15 * 60 * 1000;
 
 type Video = {
     author: string,
@@ -24,6 +25,7 @@ type GuildQueue = {
     currentVideo: Video | undefined,
     queue: Video[],
     autoplayEnabled: boolean,
+    timeout: NodeJS.Timeout | undefined,
 }
 
 const queues = new Map<string, GuildQueue>();
@@ -52,18 +54,57 @@ class YoutubeManagerSingleton {
     }
 
     async play(guildId: string, voiceChannel: VoiceChannel, url: string) {
+        const video = await this.getVideoMetaDataByUrl(url)
+        if (!video) {
+            return;
+        }
+        await this.playVideo(guildId, voiceChannel, video);
+    }
+
+    async playVideo(guildId: string, voiceChannel: VoiceChannel, video: Video) {
         const queue = this._getOrCreateQueue(guildId);
         if (!queue.voiceConnection) {
             queue.voiceConnection = await this._connect(voiceChannel);
+            // idk
+            if (!queue.voiceConnection) {
+                return;
+            }
             queue.voiceChannel = voiceChannel;
         }
 
-        const video = await this._searchYoutubeForVideo(url);
-        if (!video) {
-            return null;
+        if (!queue.player) {
+            queue.player = createAudioPlayer();
+
+            queue.player.on(AudioPlayerStatus.Idle, () => {
+                queue.currentVideo = undefined;
+                const timeout: ReturnType<typeof setTimeout> = setTimeout(() => {
+                    this.disconnect(guildId);
+                }, IDLE_TIMEOUT);
+                queue.timeout = timeout;
+
+                if (queue.autoplayEnabled && queue.queue.length) {
+                    this._playNextInQueue(queue);
+                }
+            });
+
+            // queue.player.on(AudioPlayerStatus.Playing, () => {});
+            // queue.player.on(AudioPlayerStatus.Paused, () => {});
+
+            queue.player.on("error", (e: any) => {
+                // console.log("AudioPlayer error raw:", e);
+                console.log("AudioPlayer error:", helpers.getErrorMessage(e));
+            });
         }
 
-        this._playAudio(queue, video);
+        if (queue.timeout) {
+            clearTimeout(queue.timeout);
+            queue.timeout = undefined;
+        }
+
+        queue.voiceConnection.subscribe(queue.player);
+        const resource = await this._getPlayableAudioResource(video.url);
+        queue.currentVideo = video;
+        queue.player.play(resource);
     }
 
     start(guildId: string) {
@@ -112,7 +153,10 @@ class YoutubeManagerSingleton {
 
     async addToQueue(guild: Guild, url: string) {
         const queue = this._getOrCreateQueue(guild.id);
-        const video = await this._searchYoutubeForVideo(url);
+        // if (queue.queue.length > MAX_QUEUED_VIDEOS) {
+        //     return;
+        // }
+        const video = await this.getVideoMetaDataByUrl(url);
         if (!video) {
             return;
         }
@@ -165,38 +209,7 @@ class YoutubeManagerSingleton {
         queue.autoplayEnabled = autoplayFlag;
     }
 
-    async search(guildId: string, keywordsOrUrl: string) {
-        const video = this._searchYoutubeForVideo(keywordsOrUrl);
-        return video;
-    }
-
-    
-
-    /////////////////////////////////////////
-    // internal helpers
-    /////////////////////////////////////////
-    async _connect(channel: VoiceBasedChannel) {
-        const conn = joinVoiceChannel({
-            guildId: channel.guild.id,
-            channelId: channel.id,
-            adapterCreator: this.createDiscordJSAdapter(channel),
-            selfDeaf: false,
-        });
-
-        try {
-            await entersState(conn, VoiceConnectionStatus.Ready, 30_000);
-            return conn;
-        } catch (error: any) {
-            conn.destroy();
-            console.log("Connection ready state error:", helpers.getErrorMessage(error));
-        }
-    }
-
-    async _searchYoutubeForVideo(searchTextOrUrl: string) {
-        if (!config.isYoutubeAPIAvailable) {
-            console.warn("No Youtube API Key! Skipping search for " + searchTextOrUrl);
-            return null;
-        }
+    async _videoKeywordSearch(keywords: string): Promise<Video | null> {
 
         const response = await axios.get("https://www.googleapis.com/youtube/v3/search", {
             headers: {
@@ -206,7 +219,7 @@ class YoutubeManagerSingleton {
             params: {
                 part: "snippet",
                 maxResults: 1,
-                q: encodeURIComponent(searchTextOrUrl),
+                q: encodeURIComponent(keywords),
                 safeSearch: "none",
                 type: "video",
                 prettyPrint: true,
@@ -233,39 +246,83 @@ class YoutubeManagerSingleton {
         return video;
     }
 
-    async _playAudio(queue: GuildQueue, video: Video) {
-        if (!queue.voiceConnection) {
-            return;
+    async _searchByUrl(url: string): Promise<Video | null> {
+        let videoId;
+        if (url.includes("youtu.be/")) {
+            videoId = url.split("youtu.be/")[1];
+        } else {
+            videoId = url.split("?v=")[1];
         }
 
-        if (!queue.player) {
-            queue.player = createAudioPlayer();
+        if (url.includes("&list=")) {
+            videoId = videoId.split("&list=")[0];
+        }
 
-            queue.player.on(AudioPlayerStatus.Idle, () => {
-                queue.currentVideo = undefined;
+        const response = await axios.get("https://www.googleapis.com/youtube/v3/videos", {
+            headers: {
+                // Authorization: `Bearer [${config.YOUTUBE_ACCESS_KEY}]`,
+                Accept: "application/json",
+            },
+            params: {
+                part: "snippet",
+                id: videoId,
+                // prettyPrint: true,
+                key: config.YOUTUBE_API_KEY,
+            },
+        });
 
-                if (queue.autoplayEnabled && queue.queue.length) {
-                    this._playNextInQueue(queue);
-                }
-            });
+        if (!response.data.items || response.data.items.length < 1) {
+            return null;
+        }
 
-            // queue.player.on(AudioPlayerStatus.Playing, () => {});
-            // queue.player.on(AudioPlayerStatus.Paused, () => {});
+        const item = response.data.items[0];
+        const { title, description, channelId, channelTitle } = item.snippet;
+        const video: Video = {
+            url: "https://www.youtube.com/watch?v=" + videoId,
+            title,
+            author: channelTitle,
+            description,
+            channelId,
+            videoId,
+        };
 
-            queue.player.on("error", (e: any) => {
-                // console.log("AudioPlayer error raw:", e);
-                console.log("AudioPlayer error:", helpers.getErrorMessage(e));
-            });
-
-            queue.voiceConnection.subscribe(queue.player);
-        }        
-
-        const resource = await this._getPlayableResource(video.url);
-        queue.currentVideo = video;
-        queue.player.play(resource);
+        return video;
     }
 
-    async _getPlayableResource(url: string) {
+    async getVideoMetaDataByUrl(keywordsOrUrl: string) {
+        if (!config.isYoutubeAPIAvailable) {
+            console.warn("No Youtube API Key! Skipping search for " + keywordsOrUrl);
+            return null;
+        }
+
+        if (keywordsOrUrl.includes("youtube.com/") || keywordsOrUrl.includes("youtu.be/")) {
+            return await this._searchByUrl(keywordsOrUrl);
+        }
+
+        return await this._videoKeywordSearch(keywordsOrUrl);
+    }
+
+    /////////////////////////////////////////
+    // internal helpers
+    /////////////////////////////////////////
+    async _connect(channel: VoiceBasedChannel) {
+        const conn = joinVoiceChannel({
+            guildId: channel.guild.id,
+            channelId: channel.id,
+            adapterCreator: this.createDiscordJSAdapter(channel),
+            selfDeaf: false,
+        });
+
+        try {
+            await entersState(conn, VoiceConnectionStatus.Ready, 30_000);
+            return conn;
+        } catch (error: any) {
+            conn.destroy();
+            console.log("Connection ready state error:", helpers.getErrorMessage(error));
+        }
+    }
+
+    async _getPlayableAudioResource(url: string) {
         const stream = ytdl(url, {
             quality: "highestaudio",
             filter: "audioonly",
@@ -276,6 +333,15 @@ class YoutubeManagerSingleton {
         });
 
         return resource;
+    }
+
+    async _playAudio(queue: GuildQueue, video: Video) {
+        const resource = await this._getPlayableAudioResource(video.url);
+        queue.currentVideo = video;
+        if (!queue.player) {
+            return;
+        }
+        queue.player.play(resource);
     }
     
     _playNextInQueue(queue: GuildQueue) {
@@ -298,6 +364,7 @@ class YoutubeManagerSingleton {
             currentVideo: undefined,
             queue: [],
             autoplayEnabled: true,
+            timeout: undefined,
         };
 
         queues.set(guildId, newQueue);
@@ -375,7 +442,6 @@ class YoutubeManagerSingleton {
             };
         };
     }
-
 }
 
 export const YoutubeManager = new YoutubeManagerSingleton();

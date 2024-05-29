@@ -9,7 +9,7 @@ export const data = new SlashCommandBuilder()
     .setDescription("Search for a video by keywords or Youtube URL")
     .addStringOption(option => option
         .setName(SEARCH_OPTION)
-        .setDescription("Must be a valid Youtube URL")
+        .setDescription("Space-seperated list of keywords or a valid Youtube URL")
         .setRequired(true)
     );
 
@@ -23,11 +23,11 @@ export async function execute(client: Client, interaction: CommandInteraction) {
         return;
     }
 
-    const video = await YoutubeManager.search(interaction.guildId, keywordsOrUrl);
+    const video = await YoutubeManager.getVideoMetaDataByUrl(keywordsOrUrl);
 
     if (video) {
         const lines: string[] = [];
-        lines.push(`Name - ${video.author}`);
+        lines.push(`Channel - ${video.author}`);
         lines.push(`Title - **${video.title}**`);
         lines.push(`URL - <${video.url}>`);
         lines.push(`Desc - ${video.description}`);
@@ -42,8 +42,4 @@ export async function execute(client: Client, interaction: CommandInteraction) {
             allowedMentions: { repliedUser: false },
         });
     }
-
-    
-
-    // YoutubeManager.stop(interaction.guildId);
 }
