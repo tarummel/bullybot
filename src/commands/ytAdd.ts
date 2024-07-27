@@ -6,10 +6,10 @@ const OPTION_NAME = "keywords_or_url";
 
 export const data = new SlashCommandBuilder()
     .setName("yt_add")
-    .setDescription("Search for a video (by keywords or Youtube URL) and add it to the queue")
+    .setDescription("Add a Youtube URL to the back of the queue")
     .addStringOption(option => option
         .setName(OPTION_NAME)
-        .setDescription("Space-seperated list of keywords or a valid Youtube URL")
+        .setDescription("Youtube URL")
         .setRequired(true)
     );
 
@@ -29,7 +29,7 @@ export async function execute(client: Client, interaction: CommandInteraction) {
 
     if (!queuedVideo) {
         interaction.reply({
-            content: "Something went wrong! Are you sure the URL/keywords are valid?",
+            content: "Something went wrong! Are you sure the URL is valid?",
             allowedMentions: { repliedUser: false },
         });
         return;

@@ -7,10 +7,10 @@ const OPTION_NAME = "keywords_or_url";
 
 export const data = new SlashCommandBuilder()
     .setName("yt_play")
-    .setDescription("Play a video by search keywords or Youtube URL")
+    .setDescription("Play a video by Youtube URL")
     .addStringOption(option => option
         .setName(OPTION_NAME)
-        .setDescription("Space-seperated list of keywords or Youtube URL")
+        .setDescription("Youtube URL")
         .setRequired(true)
         .setMinLength(1)
     );

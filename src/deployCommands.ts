@@ -4,7 +4,7 @@ import { commands } from "./commands";
 
 const slashCommands = Object.values(commands).map((command) => command.data);
 
-const rest = new REST({ version: "10" }).setToken(config.TOKEN);
+const rest = new REST({ version: "10" }).setToken(config.DISCORD_TOKEN);
 
 type DeployCommandsProps = {
     guildId: string;

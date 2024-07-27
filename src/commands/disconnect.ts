@@ -10,7 +10,7 @@ const LEAVE_MESSAGES = [
 ];
 
 export const data = new SlashCommandBuilder()
-    .setName("yt_disconnect")
+    .setName("disconnect")
     .setDescription("Disconnect the bot from voice");
 
 export async function execute(client: Client, interaction: CommandInteraction) {

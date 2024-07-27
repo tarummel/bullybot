@@ -1,6 +1,6 @@
 import { Client, Events, GatewayDispatchEvents, GatewayVoiceServerUpdateDispatchData, GatewayVoiceStateUpdateDispatchData, Guild, Snowflake, Status, VoiceBasedChannel, VoiceChannel } from "discord.js";
 import { joinVoiceChannel, DiscordGatewayAdapterLibraryMethods, DiscordGatewayAdapterCreator, entersState, VoiceConnectionStatus, VoiceConnection, StreamType, createAudioResource, createAudioPlayer, AudioPlayerStatus, AudioPlayer } from "@discordjs/voice";
-import ytdl from "ytdl-core";
+import ytdl from "@distube/ytdl-core";
 import helpers from "./helpers";
 import axios from "axios";
 import { config } from "./config";
@@ -94,8 +94,8 @@ class YoutubeManagerSingleton {
             // queue.player.on(AudioPlayerStatus.Paused, () => {});
 
             queue.player.on("error", (e: any) => {
-                // console.log("AudioPlayer error raw:", e);
-                console.log("AudioPlayer error:", helpers.getErrorMessage(e));
+                console.log("AudioPlayer error raw:", e);
+                // console.log("AudioPlayer error:", helpers.getErrorMessage(e));
             });
         }
 
@@ -211,43 +211,43 @@ class YoutubeManagerSingleton {
         queue.autoplayEnabled = autoplayFlag;
     }
 
-    async _videoKeywordSearch(keywords: string): Promise<Video | null> {
+    // async _videoKeywordSearch(keywords: string): Promise<Video | null> {
 
-        const response = await axios.get("https://www.googleapis.com/youtube/v3/search", {
-            headers: {
-                // Authorization: `Bearer [${config.YOUTUBE_ACCESS_KEY}]`,
-                Accept: "application/json",
-            },
-            params: {
-                part: "snippet",
-                maxResults: 1,
-                q: encodeURIComponent(keywords),
-                safeSearch: "none",
-                type: "video",
-                eventType: "completed",
-                prettyPrint: true,
-                key: config.YOUTUBE_API_KEY,
-            },
-        });
+    //     const response = await axios.get("https://www.googleapis.com/youtube/v3/search", {
+    //         headers: {
+    //             // Authorization: `Bearer [${config.YOUTUBE_ACCESS_KEY}]`,
+    //             Accept: "application/json",
+    //         },
+    //         params: {
+    //             part: "snippet",
+    //             maxResults: 1,
+    //             q: encodeURIComponent(keywords),
+    //             safeSearch: "none",
+    //             type: "video",
+    //             eventType: "completed",
+    //             prettyPrint: true,
+    //             key: config.YOUTUBE_API_KEY,
+    //         },
+    //     })
 
-        if (!response.data.items || response.data.items.length < 1) {
-            return null;
-        }
+    //     if (!response.data.items || response.data.items.length < 1) {
+    //         return null;
+    //     }
 
-        const item = response.data.items[0];
-        const { videoId } = item.id;
-        const { title, description, channelId, channelTitle } = item.snippet;
-        const video: Video = {
-            url: "https://www.youtube.com/watch?v=" + videoId,
-            title,
-            author: channelTitle,
-            description,
-            channelId,
-            videoId,
-        };
+    //     const item = response.data.items[0];
+    //     const { videoId } = item.id;
+    //     const { title, description, channelId, channelTitle } = item.snippet;
+    //     const video: Video = {
+    //         url: "https://www.youtube.com/watch?v=" + videoId,
+    //         title,
+    //         author: channelTitle,
+    //         description,
+    //         channelId,
+    //         videoId,
+    //     };
 
-        return video;
-    }
+    //     return video;
+    // }
 
     async _searchByUrl(url: string): Promise<Video | null> {
         let videoId;
@@ -259,6 +259,8 @@ class YoutubeManagerSingleton {
 
         if (url.includes("&list=")) {
             videoId = videoId.split("&list=")[0];
+        } else if (url.includes("?si=")) {
+            videoId = videoId.split("?si=")[0];
         }
 
         const response = await axios.get("https://www.googleapis.com/youtube/v3/videos", {
@@ -270,6 +272,10 @@ class YoutubeManagerSingleton {
                 part: "snippet",
                 id: videoId,
                 // prettyPrint: true,
+                maxResults: 1,
+                safeSearch: "none",
+                type: "video",
+                eventType: "completed",
                 key: config.YOUTUBE_API_KEY,
             },
         });
@@ -298,11 +304,12 @@ class YoutubeManagerSingleton {
             return null;
         }
 
-        if (keywordsOrUrl.includes("youtube.com/") || keywordsOrUrl.includes("youtu.be/")) {
-            return await this._searchByUrl(keywordsOrUrl);
-        }
+        return await this._searchByUrl(keywordsOrUrl);
 
-        return await this._videoKeywordSearch(keywordsOrUrl);
+        // if (keywordsOrUrl.includes("youtube.com/") || keywordsOrUrl.includes("youtu.be/")) {
+        //     return await this._searchByUrl(keywordsOrUrl);
+        // }
+        // return await this._videoKeywordSearch(keywordsOrUrl);
     }
 
     /////////////////////////////////////////

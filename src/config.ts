@@ -2,7 +2,8 @@ import "dotenv/config";
 
 const NODE_ENV_STATES = ["development", "staging", "production"];
 const { 
-    NODE_ENV, TOKEN, 
+    NODE_ENV,
+    DISCORD_TOKEN, 
     APPLICATION_ID, 
     DB_PATH, 
     YOUTUBE_API_KEY, 
@@ -17,7 +18,7 @@ if (!NODE_ENV_STATES.includes(NODE_ENV)) {
     throw new ReferenceError("NODE_ENV must be one of " + NODE_ENV_STATES.join(", "));
 }
 
-if (!TOKEN || !APPLICATION_ID) {
+if (!DISCORD_TOKEN || !APPLICATION_ID) {
     throw new ReferenceError("Missing Discord TOKEN and/or APPLICATION_ID credentials");
 }
 
@@ -40,7 +41,7 @@ if (!W2G_URL) {
 const isYoutubeAPIAvailable = !!YOUTUBE_API_KEY; // && !!YOUTUBE_ACCESS_KEY;
 
 export const config = {
-    TOKEN,
+    DISCORD_TOKEN,
     APPLICATION_ID,
     DB_PATH,
     isYoutubeAPIAvailable,

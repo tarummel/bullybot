@@ -64,6 +64,7 @@ function replaceAllSpecialUrls(messageContent: string): string[] {
 }
 
 function startBirthdayCronjob(client: Client) {
+    console.log("Starting birthday cronjob...");
     cron.schedule("0 * * * *", async () => {
         console.log("Running scheduled birthday cronjob...");
         const utcNow = new Date();
@@ -125,6 +126,7 @@ function startBirthdayCronjob(client: Client) {
 }
 
 function startTwitchOnlineCronjob(client: Client) {
+    console.log("Starting Twitch status cronjob...");
     cron.schedule("*/1 * * * *", async () => {
         const nickname = "keychaindasdada";
         try {
@@ -144,6 +146,17 @@ function startTwitchOnlineCronjob(client: Client) {
     });
 }
 
+function postThisCatThe19thOfEveryMonthCronjob(client: Client) {
+    console.log('Starting 19th Cat cronjob');
+    cron.schedule("0 8 19 * *", async () => {
+        console.log('Posting 19th cat');
+        // TODO: change this when each bot runs more than one server
+        const guild = client.guilds.cache.at(0) as Guild;
+        const channel = guild.systemChannel as TextChannel;
+        await channel.send('https://tenor.com/bVgiq.gif');
+    });
+}
+
 const newlineRegex = /\\n/g;
 function injectEmbedNewlines(text: string) {
     return text.replace(newlineRegex, "\n");
@@ -154,5 +167,6 @@ export default {
     replaceAllSpecialUrls,
     startBirthdayCronjob,
     startTwitchOnlineCronjob,
+    postThisCatThe19thOfEveryMonthCronjob,
     injectEmbedNewlines,
 };

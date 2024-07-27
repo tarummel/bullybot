@@ -18,5 +18,5 @@ export async function execute(client: Client, interaction: CommandInteraction) {
 
     interaction.reply("Restarting...")
         .then(() => client.destroy())
-        .then(() => client.login(config.TOKEN));
+        .then(() => client.login(config.DISCORD_TOKEN));
 }

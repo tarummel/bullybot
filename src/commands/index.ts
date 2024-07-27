@@ -6,17 +6,19 @@ import * as magic_8_ball from "./magic8Ball";
 import * as poll from "./poll";
 import * as restart from "./restart";
 
+import * as birthdays from "./birthdays";
 import * as birthday_add from "./birthdayAdd";
 import * as birthday_delete from "./birthdayDelete";
 import * as birthday_role_create from "./birthdayRoleCreate";
 import * as birthday_role_delete from "./birthdayRoleDelete";
 
+import * as join from "./join";
+import * as disconnect from "./disconnect";
+
 import * as yt_add from "./ytAdd";
 import * as yt_autoplay from "./ytAutoPlay";
 import * as yt_clear from "./ytClear";
 import * as yt_current from "./ytCurrent";
-import * as yt_disconnect from "./ytDisconnect";
-import * as yt_join from "./ytJoin";
 import * as yt_pause from "./ytPause";
 import * as yt_play from "./ytPlay";
 import * as yt_queue from "./ytQueue";
@@ -36,6 +38,8 @@ import * as rr_color from "./rrColor";
 import * as rr_destroy from "./rrDestroy";
 
 import * as w2g from "./w2g";
+import * as presence from "./presence";
+import * as steal from "./steal";
 
 // the order here controls the order of commands listed with /help
 // exported name must match the /command_name
@@ -47,12 +51,13 @@ export const commands = {
     magic_8_ball,
     poll,
     restart,
+    birthdays,
     birthday_add,
     birthday_delete,
     birthday_role_create,
     birthday_role_delete,
-    yt_join,
-    yt_disconnect,
+    join,
+    disconnect,
     yt_current,
     yt_play,
     yt_stop,
@@ -74,4 +79,6 @@ export const commands = {
     rr_description,
     rr_color,
     w2g,
+    presence,
+    steal,
 };

@@ -192,12 +192,10 @@ client.once(Events.ClientReady, async () => {
         await deployCommands({ guildId: guildId});
     }
 
-    // start jobs here
-    console.log("Starting birthday cronjob...");
+    // start cronjobs here
     helpers.startBirthdayCronjob(client);
-
-    console.log("Starting Twitch status cronjob...");
-    helpers.startTwitchOnlineCronjob(client);
+    // helpers.startTwitchOnlineCronjob(client);
+    helpers.postThisCatThe19thOfEveryMonthCronjob(client);
 });
 
 async function main() {
@@ -206,7 +204,7 @@ async function main() {
     // });
 
     console.log("Starting discord bot");
-    await client.login(config.TOKEN);
+    await client.login(config.DISCORD_TOKEN);
 }
 
 main();
