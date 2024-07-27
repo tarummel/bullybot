@@ -23,19 +23,18 @@ export async function execute(client: Client, interaction: CommandInteraction) {
         return;
     }
 
-    // format as <:name:id>
+    // format as <[flag]:[name]:[id]>
     const discordEmoji = interaction.options.get(OPTION_NAME)?.value as string;
-    const nameId = discordEmoji.slice(2, -1).split(":");
-    const newEmoji = await guild.emojis.create({ attachment: `https://cdn.discordapp.com/emojis/${nameId[1]}`, name: nameId[0] });    
-   
-    if (!newEmoji) {
-        console.error("Error when trying to steal emoji", nameId, newEmoji)
-        interaction.reply({ content: "👎"});
-        return;
-    }
+    const [flag, name, id] = discordEmoji.slice(1, -1).split(":");
 
-    interaction.reply({
-        content: `${newEmoji}`,
-        allowedMentions: { repliedUser: false },
+    guild.emojis.create({ attachment: `https://cdn.discordapp.com/emojis/${id}`, name })
+    .then((emoji) => {
+        interaction.reply({
+            content: `${emoji}`,
+            allowedMentions: { repliedUser: false },
+        });
+    }).catch((e) => {
+        console.error(`Error when stealing ${flag}:${name}:${id}. Error: ${e}`);
+        interaction.reply({ content: "👎"});
     });
 }
