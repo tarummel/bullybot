@@ -5,6 +5,7 @@ import * as roll from "./roll";
 import * as magic_8_ball from "./magic8Ball";
 import * as poll from "./poll";
 import * as restart from "./restart";
+import * as holidayTime from "./holidayTime";
 
 import * as birthdays from "./birthdays";
 import * as birthday_add from "./birthdayAdd";
@@ -51,6 +52,7 @@ export const commands = {
     magic_8_ball,
     poll,
     restart,
+    holidayTime,
     birthdays,
     birthday_add,
     birthday_delete,
