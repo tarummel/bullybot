@@ -5,7 +5,7 @@ const ROLE2_OPTION = "role2";
 const ROLE3_OPTION = "role3";
 
 export const data = new SlashCommandBuilder()
-    .setName("holidayTime")
+    .setName("holiday_time")
     .setDescription("Group users by holiday theme roles!")
     .addRoleOption((option) => option
         .setName(ROLE1_OPTION)
@@ -52,7 +52,7 @@ export async function execute(client: Client, interaction: CommandInteraction) {
     
     const buckets = [first, second, third];
 
-    while (members.length > -1) {
+    while (members.length > 0) {
         const targetBucket = members.length % buckets.length;
         const memberIndex = Math.floor((Math.random() * members.length));
         const member = members[memberIndex];
