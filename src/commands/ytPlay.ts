@@ -3,7 +3,7 @@ import { Client, CommandInteraction, SlashCommandBuilder } from "discord.js";
 import { YoutubeManager } from "../youtubeManager";
 import helpers from "../helpers";
 
-const OPTION_NAME = "keywords_or_url";
+const OPTION_NAME = "url";
 
 export const data = new SlashCommandBuilder()
     .setName("yt_play")

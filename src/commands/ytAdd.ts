@@ -2,7 +2,7 @@ import { Client, CommandInteraction, SlashCommandBuilder } from "discord.js";
 
 import { YoutubeManager } from "../youtubeManager";
 
-const OPTION_NAME = "keywords_or_url";
+const OPTION_NAME = "url";
 
 export const data = new SlashCommandBuilder()
     .setName("yt_add")
@@ -24,8 +24,8 @@ export async function execute(client: Client, interaction: CommandInteraction) {
         return;
     }
 
-    const keywordsOrUrl = interaction.options.get(OPTION_NAME)?.value as string;
-    const queuedVideo = await YoutubeManager.addToQueue(guild, keywordsOrUrl);
+    const url = interaction.options.get(OPTION_NAME)?.value as string;
+    const queuedVideo = await YoutubeManager.addToQueue(guild, url);
 
     if (!queuedVideo) {
         interaction.reply({
