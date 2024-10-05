@@ -12,7 +12,7 @@ export async function execute(client: Client, interaction: CommandInteraction) {
     }
 
     interaction.reply({
-        content: "Stopping (use /yt_start to resume playing if autoplay is disabled)",
+        content: "Stopping (use /yt_start to resume playing)",
         allowedMentions: { repliedUser: false },
     });
 
