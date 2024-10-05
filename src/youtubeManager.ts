@@ -1,4 +1,4 @@
-import { Client, Events, GatewayDispatchEvents, GatewayVoiceServerUpdateDispatchData, GatewayVoiceStateUpdateDispatchData, Guild, Snowflake, Status, VoiceBasedChannel, VoiceChannel } from "discord.js";
+import { Client, Events, GatewayDispatchEvents, GatewayVoiceServerUpdateDispatchData, GatewayVoiceStateUpdate, GatewayVoiceStateUpdateDispatchData, Guild, Snowflake, Status, VoiceBasedChannel, VoiceChannel } from "discord.js";
 import { joinVoiceChannel, DiscordGatewayAdapterLibraryMethods, DiscordGatewayAdapterCreator, entersState, VoiceConnectionStatus, VoiceConnection, StreamType, createAudioResource, createAudioPlayer, AudioPlayerStatus, AudioPlayer } from "@discordjs/voice";
 import ytdl from "@distube/ytdl-core";
 import helpers from "./helpers";
@@ -106,7 +106,12 @@ class YoutubeManagerSingleton {
 
         const resource = await this._getPlayableAudioResource(video.url);
         queue.currentVideo = video;
-        queue.player.play(resource);
+
+        try {
+            queue.player.play(resource);
+        } catch (e: any) {
+            console.error("Something went wrong when trying to play", e);
+        }
     }
 
     start(guildId: string) {
@@ -407,6 +412,7 @@ class YoutubeManagerSingleton {
 
         client.ws.on(GatewayDispatchEvents.VoiceStateUpdate, (payload: GatewayVoiceStateUpdateDispatchData) => {
             if (payload.guild_id && payload.session_id && payload.user_id === client.user?.id) {
+                // @ts-ignore object types already match here? 
                 adapters.get(payload.guild_id)?.onVoiceStateUpdate(payload);
             }
         });
