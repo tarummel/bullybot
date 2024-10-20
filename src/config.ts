@@ -7,27 +7,30 @@ const {
     APPLICATION_ID, 
     DB_PATH, 
     YOUTUBE_API_KEY, 
-    W2G_URL 
+    W2G_URL,
+    ENABLE_BIRTHDAY_CRONJOB,
+    ENABLE_CAT_CRONJOB,
+    ENABLE_TWITCH_ALERTS_CRONJOB,
 } = process.env;
 
 if (!NODE_ENV) {
-    throw new ReferenceError("NODE_ENV not specified");
+    throw new ReferenceError('NODE_ENV not specified');
 }
 
 if (!NODE_ENV_STATES.includes(NODE_ENV)) {
-    throw new ReferenceError("NODE_ENV must be one of " + NODE_ENV_STATES.join(", "));
+    throw new ReferenceError(`NODE_ENV must be one of [${NODE_ENV_STATES.join(", ")}]`);
 }
 
 if (!DISCORD_TOKEN || !APPLICATION_ID) {
-    throw new ReferenceError("Missing Discord TOKEN and/or APPLICATION_ID credentials");
+    throw new ReferenceError('Missing Discord TOKEN and/or APPLICATION_ID credentials');
 }
 
 if (!DB_PATH) {
-    throw new ReferenceError("DB_PATH not specified");
+    throw new ReferenceError('DB_PATH not specified');
 }
 
 if (!YOUTUBE_API_KEY) {
-    console.warn("WARNING! YOUTUBE_API_KEY not found in .env!");
+    console.warn('WARNING! YOUTUBE_API_KEY not found in .env. Youtube queries will not work!');
 }
 
 // if (!YOUTUBE_ACCESS_KEY) {
@@ -35,7 +38,21 @@ if (!YOUTUBE_API_KEY) {
 // }
 
 if (!W2G_URL) {
-    console.warn("WARNING: W2G_URL not found in .env. Corresponding /w2g is disabled")
+    console.warn("WARNING: W2G_URL not found in .env. /w2g is DISABLED")
+}
+
+const enableBirthdayCronjob = ENABLE_BIRTHDAY_CRONJOB === 'true';
+const enableCatCronjob = ENABLE_CAT_CRONJOB === 'true';
+const enableTwitchCronjob = ENABLE_TWITCH_ALERTS_CRONJOB === 'true';
+
+if (!enableBirthdayCronjob) {
+    console.warn("WARNING: Birthday cronjob is DISABLED")
+}
+if (!enableCatCronjob) {
+    console.warn("WARNING: Cat cronjob is DISABLED")
+}
+if (!enableTwitchCronjob) {
+    console.warn("WARNING: Twitch alerts cronjob is DISABLED")
 }
 
 const isYoutubeAPIAvailable = !!YOUTUBE_API_KEY; // && !!YOUTUBE_ACCESS_KEY;
@@ -48,4 +65,7 @@ export const config = {
     YOUTUBE_API_KEY,
     // YOUTUBE_ACCESS_KEY,
     W2G_URL,
+    enableBirthdayCronjob,
+    enableCatCronjob,
+    enableTwitchCronjob,
 };

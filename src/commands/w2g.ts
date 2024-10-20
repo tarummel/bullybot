@@ -12,7 +12,7 @@ export async function execute(client: Client, interaction: CommandInteraction) {
         });
     } else {
         await interaction.reply({
-            content: "Error: Missing W2G_URL. If you see this then complain to Taylor.",
+            content: "/w2g not configured. Complain to the bot admin.",
             allowedMentions: { repliedUser: false },
         });
     }

@@ -6,6 +6,7 @@ import db from "./dbManager";
 import helpers from "./helpers";
 import { YoutubeManager } from "./youtubeManager";
 
+
 const client = new Client({
     intents: [
         GatewayIntentBits.Guilds,
@@ -180,32 +181,49 @@ client.on(Events.InteractionCreate, async (interaction) => {
 });
 
 client.once(Events.ClientReady, async () => {
-    console.log("Discord bot ready");
+    console.log('Discord client ready');
 
     const guildIds = client.guilds.cache.map(guild => guild.id);
     if (!guildIds.length) {
-        console.error("Failed to get guildIds for command refresh");
-        return;
+        throw Error('Failed to get guildIds for command refresh');
     }
 
     for (const guildId of guildIds) {
-        console.log("Refreshed Guild: ", guildId);
-        await deployCommands({ guildId: guildId});
+        console.log('Deploying commands to Guild:', guildId);
+        await deployCommands({ guildId: guildId });
     }
 
-    // start cronjobs here
-    helpers.startBirthdayCronjob(client);
-    // helpers.startTwitchOnlineCronjob(client);
-    helpers.postThisCatThe19thOfEveryMonthCronjob(client);
+    if (config.enableBirthdayCronjob) {
+        helpers.startBirthdayCronjob(client);
+    }
+    if (config.enableCatCronjob) {
+        helpers.startCatCronjob(client);
+    }
+    if (config.enableTwitchCronjob) {
+        helpers.startTwitchOnlineCronjob(client);    
+    }
 });
 
 async function main() {
+    require('./logger');
+
     // process.on("SIGINT", function() {
     //     console.log("CTRL+C detected - Exiting");
     // });
 
-    console.log("Starting discord bot");
-    await client.login(config.DISCORD_TOKEN);
+    let autoReconnect = true;
+    while (autoReconnect) {
+        console.log('Starting discord client');
+        await client.login(config.DISCORD_TOKEN)
+            .then(() => { autoReconnect = false; })
+            .catch((e: any) => {
+                console.error('Fatal Discord Client error:', e);
+                setTimeout(function () {
+                    console.log('Retrying in 60 seconds...');
+                }, 60000);
+                autoReconnect = true;
+            });
+    }
 }
 
 main();

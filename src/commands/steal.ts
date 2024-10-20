@@ -1,5 +1,5 @@
 import { Client, CommandInteraction, Emoji, SlashCommandBuilder } from "discord.js";
-import helpers from "src/helpers";
+
 
 const OPTION_NAME = "emoji";
 
@@ -30,11 +30,11 @@ export async function execute(client: Client, interaction: CommandInteraction) {
     guild.emojis.create({ attachment: `https://cdn.discordapp.com/emojis/${id}`, name })
     .then((emoji) => {
         interaction.reply({
-            content: `${emoji}`,
+            content: `Added ${emoji}`,
             allowedMentions: { repliedUser: false },
         });
     }).catch((e) => {
         console.error(`Error when stealing ${flag}:${name}:${id}. Error: ${e}`);
-        interaction.reply({ content: "👎"});
+        interaction.reply({ content: `👎`});
     });
 }

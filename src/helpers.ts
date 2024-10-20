@@ -48,7 +48,7 @@ function filterHiddenContent(messageContent: string): string {
 }
 
 // https://x.com/[username]/status/contentId/
-const TWITTER_REGEX = /(https:\/\/(twitter|x)\.com\/[a-zA-Z0-9_]{1,15}\/status\/[0-9]{19})/g;
+const TWITTER_REGEX = /https:\/\/x\.com\/[a-zA-Z0-9_]{1,15}\/status\/[0-9]{19}/g;
 // https://reddit.com/r/[subredditName]/comments/[commentId]/[contentId]/
 const REDDIT_REGEX = /(https:\/\/(www\.)?)reddit\.com\/r\/[a-zA-Z0-9_]{3,21}\/comments\/[a-z0-9]{7}\/[a-zA-Z0-9]*/g;
 // https://tiktok.com/@[username]/video/[contentId]/
@@ -57,14 +57,14 @@ const TIKTOK_REGEX = /https:\/\/(www\.)?tiktok\.com\/@[a-zA-Z0-9_]{1,24}\/video\
 function replaceAllSpecialUrls(messageContent: string): string[] {
     const filtered = filterHiddenContent(messageContent);
     let u: string[] = [];
-    u = u.concat(_findAndReplaceUrls(TWITTER_REGEX, filtered, "https://fxtwitter.com/"));
+    u = u.concat(_findAndReplaceUrls(TWITTER_REGEX, filtered, "https://vxtwitter.com/"));
     u = u.concat(_findAndReplaceUrls(REDDIT_REGEX, filtered, "https://rxddit.com/"));
     u = u.concat(_findAndReplaceUrls(TIKTOK_REGEX, filtered, "https://vxtiktok.com/"));
     return u;
 }
 
 function startBirthdayCronjob(client: Client) {
-    console.log("Starting birthday cronjob...");
+    console.log("Enabling birthday cronjob");
     cron.schedule("0 * * * *", async () => {
         console.log("Running scheduled birthday cronjob...");
         const utcNow = new Date();
@@ -126,7 +126,7 @@ function startBirthdayCronjob(client: Client) {
 }
 
 function startTwitchOnlineCronjob(client: Client) {
-    console.log("Starting Twitch status cronjob...");
+    console.log("Enabling Twitch status cronjob");
     cron.schedule("*/1 * * * *", async () => {
         const nickname = "keychaindasdada";
         try {
@@ -146,8 +146,8 @@ function startTwitchOnlineCronjob(client: Client) {
     });
 }
 
-function postThisCatThe19thOfEveryMonthCronjob(client: Client) {
-    console.log('Starting 19th Cat cronjob');
+function startCatCronjob(client: Client) {
+    console.log('Enabling 19th Cat cronjob');
     cron.schedule("0 8 19 * *", async () => {
         console.log('Posting 19th cat');
         // TODO: change this when each bot runs more than one server
@@ -167,6 +167,6 @@ export default {
     replaceAllSpecialUrls,
     startBirthdayCronjob,
     startTwitchOnlineCronjob,
-    postThisCatThe19thOfEveryMonthCronjob,
+    startCatCronjob,
     injectEmbedNewlines,
 };
