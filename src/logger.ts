@@ -1,6 +1,7 @@
 const log = console.log;
 
 const CONSOLE_COLORS = {
+    'RESET': '\x1b[0m',
     'BLACK': '\x1b[30m',
     'RED': '\x1b[31m',
     'GREEN': '\x1b[32m',
@@ -12,7 +13,7 @@ const CONSOLE_COLORS = {
 };
 
 const LOG_LEVEL_COLORS = {
-    'log': CONSOLE_COLORS.BLUE,
+    'log': CONSOLE_COLORS.GREEN,
     'warn': CONSOLE_COLORS.YELLOW,
     'error': CONSOLE_COLORS.RED,
 }
@@ -24,7 +25,7 @@ function generateTimestamp(): string {
 
 function prefix(level: string): Array<string> {
     // @ts-ignore
-    return [`${LOG_LEVEL_COLORS[level]}[${generateTimestamp()}] [${level}]${CONSOLE_COLORS['WHITE']}`];
+    return [ `${LOG_LEVEL_COLORS[level]}[${generateTimestamp()}] [${level}]${CONSOLE_COLORS['RESET']}` ];
 }
 
 function formattedMessage(args: IArguments, level: string): Array<string> {
