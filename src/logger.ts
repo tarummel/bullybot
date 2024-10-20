@@ -42,7 +42,3 @@ function formattedMessage(args: IArguments, level: string): Array<string> {
         log.apply(console, formattedMessage(arguments, level));
     }
 });
-
-console.log("this is a log");
-console.warn("this is a warning");
-console.error("this is an error");
