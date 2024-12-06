@@ -19,11 +19,10 @@ function getErrorMessage(error: unknown): string {
     return msg;
 }
 
-const TARGET_KEY = ".com/"
-function _findAndReplaceUrls(regex: RegExp, content: string, replacementUrl: string) : string[] {
+function _findAndReplaceUrls(regex: RegExp, content: string, replacementUrl: string, targetKey: string) : string[] {
     const oldUrls = content.match(regex) || [];
     return oldUrls.map((url) => {
-        const shift = url.indexOf(TARGET_KEY) + TARGET_KEY.length;
+        const shift = url.indexOf(targetKey) + targetKey.length;
         return replacementUrl + url.slice(shift);
     });
 }
@@ -59,10 +58,10 @@ const BLUESKY_REGEX = /https:\/\/bsky\.app\/profile\/.{1,50}\/post\/[a-zA-Z0-9]{
 function replaceAllSpecialUrls(messageContent: string): string[] {
     const filtered = filterHiddenContent(messageContent);
     let u: string[] = [];
-    u = u.concat(_findAndReplaceUrls(TWITTER_REGEX, filtered, "https://vxtwitter.com/"));
-    u = u.concat(_findAndReplaceUrls(REDDIT_REGEX, filtered, "https://rxddit.com/"));
-    u = u.concat(_findAndReplaceUrls(TIKTOK_REGEX, filtered, "https://vxtiktok.com/"));
-    u = u.concat(_findAndReplaceUrls(BLUESKY_REGEX, filtered, "https://bskyx.app/"));
+    u = u.concat(_findAndReplaceUrls(TWITTER_REGEX, filtered, 'https://vxtwitter.com/', '.com/'));
+    u = u.concat(_findAndReplaceUrls(REDDIT_REGEX, filtered, 'https://rxddit.com/', '.com/'));
+    u = u.concat(_findAndReplaceUrls(TIKTOK_REGEX, filtered, 'https://vxtiktok.com/', '.com/'));
+    u = u.concat(_findAndReplaceUrls(BLUESKY_REGEX, filtered, 'https://bskyx.app/', '.app/'));
     return u;
 }
 
