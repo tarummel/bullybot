@@ -204,26 +204,20 @@ client.once(Events.ClientReady, async () => {
     }
 });
 
+async function clientConnect() {
+    await client.login(config.DISCORD_TOKEN);
+}
+
+client.on(Events.ShardDisconnect, async () => {
+    setTimeout(() => {
+        console.log("Disconnected. Waiting 60 seconds before trying to reconnect.")
+    }, 60 * 1000);
+    clientConnect();
+});
+
 async function main() {
     require('./logger');
-
-    // process.on("SIGINT", function() {
-    //     console.log("CTRL+C detected - Exiting");
-    // });
-
-    let autoReconnect = true;
-    while (autoReconnect) {
-        console.log('Starting discord client');
-        await client.login(config.DISCORD_TOKEN)
-            .then(() => { autoReconnect = false; })
-            .catch((e: any) => {
-                console.error('Fatal Discord Client error:', e);
-                setTimeout(function () {
-                    console.log('Retrying in 60 seconds...');
-                }, 60000);
-                autoReconnect = true;
-            });
-    }
+    clientConnect();
 }
 
 main();
