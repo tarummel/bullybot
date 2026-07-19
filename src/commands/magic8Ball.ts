@@ -43,8 +43,7 @@ export const data = new SlashCommandBuilder()
         .setRequired(false)
     );
 
-// @typescript-eslint/no-unused-vars
-export async function execute(client: Client, interaction: CommandInteraction) {
+export async function execute(_client: Client, interaction: CommandInteraction) {
     const question = interaction.options.get(QUESTION)?.value;
     const type = Math.floor(Math.random() * ANSWERS.length);
     const answer = Math.floor(Math.random() * ANSWERS[type].length);

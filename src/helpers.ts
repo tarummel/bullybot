@@ -60,7 +60,7 @@ function replaceAllSpecialUrls(messageContent: string): string[] {
     let u: string[] = [];
     u = u.concat(_findAndReplaceUrls(TWITTER_REGEX, filtered, 'https://vxtwitter.com/', '.com/'));
     u = u.concat(_findAndReplaceUrls(REDDIT_REGEX, filtered, 'https://rxddit.com/', '.com/'));
-    u = u.concat(_findAndReplaceUrls(TIKTOK_REGEX, filtered, 'https://vxtiktok.com/', '.com/'));
+    u = u.concat(_findAndReplaceUrls(TIKTOK_REGEX, filtered, 'https://tnktok.com/', '.com/'));
     u = u.concat(_findAndReplaceUrls(BLUESKY_REGEX, filtered, 'https://bskyx.app/', '.app/'));
     return u;
 }
