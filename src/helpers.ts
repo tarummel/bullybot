@@ -54,6 +54,8 @@ const REDDIT_REGEX = /(https:\/\/(www\.)?)reddit\.com\/r\/[a-zA-Z0-9_]{3,21}\/co
 const TIKTOK_REGEX = /https:\/\/(www\.)?tiktok\.com\/@[a-zA-Z0-9_]{1,24}\/video\/[0-9]{19}/g;
 // https://bsky.app/profile/[username].bsky.social/post/[contentId]
 const BLUESKY_REGEX = /https:\/\/bsky\.app\/profile\/.{1,50}\/post\/[a-zA-Z0-9]{13}/g;
+// https://bsky.app/profile/[username].bsky.social/post/[contentId]
+const INSTAGRAM_REGEX = /https:\/\/(www\.)?instagram\.com\/reel\/[a-zA-Z0-9_]{11}/g;
 
 function replaceAllSpecialUrls(messageContent: string): string[] {
     const filtered = filterHiddenContent(messageContent);
@@ -62,6 +64,7 @@ function replaceAllSpecialUrls(messageContent: string): string[] {
     u = u.concat(_findAndReplaceUrls(REDDIT_REGEX, filtered, 'https://rxddit.com/', '.com/'));
     u = u.concat(_findAndReplaceUrls(TIKTOK_REGEX, filtered, 'https://tnktok.com/', '.com/'));
     u = u.concat(_findAndReplaceUrls(BLUESKY_REGEX, filtered, 'https://bskyx.app/', '.app/'));
+    u = u.concat(_findAndReplaceUrls(INSTAGRAM_REGEX, filtered, 'https://kkinstagram.com/', '.com/'));
     return u;
 }
 
