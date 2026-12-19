@@ -1,4 +1,4 @@
-import { CommandInteraction, EmbedBuilder, SlashCommandBuilder } from "discord.js";
+import { ChatInputCommandInteraction, EmbedBuilder, SlashCommandBuilder } from "discord.js";
 import db from "../dbManager";
 import helpers from "../helpers";
 
@@ -19,7 +19,7 @@ export const data = new SlashCommandBuilder()
         .setRequired(true)
     );
 
-export async function execute(client: any, interaction: CommandInteraction) {
+export async function execute(client: any, interaction: ChatInputCommandInteraction) {
     const rrId = interaction.options.get(TARGET_OPTION)?.value as string;
     const description = interaction.options.get(DESCRIPTION_TARGET)?.value as string;
 

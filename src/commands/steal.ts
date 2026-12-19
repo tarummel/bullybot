@@ -1,4 +1,4 @@
-import { Client, CommandInteraction, Emoji, SlashCommandBuilder } from "discord.js";
+import { Client, ChatInputCommandInteraction, Emoji, SlashCommandBuilder } from "discord.js";
 
 
 const OPTION_NAME = "emoji";
@@ -12,7 +12,7 @@ export const data = new SlashCommandBuilder()
         .setRequired(true)
     );
 
-export async function execute(client: Client, interaction: CommandInteraction) {
+export async function execute(client: Client, interaction: ChatInputCommandInteraction) {
 
     if (!interaction.guildId) {
         return;

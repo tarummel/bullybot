@@ -1,4 +1,4 @@
-import { Client, CommandInteraction, SlashCommandBuilder } from "discord.js";
+import { Client, ChatInputCommandInteraction, SlashCommandBuilder } from "discord.js";
 import db from "../dbManager";
 
 const TARGET_OPTION = "target";
@@ -19,7 +19,7 @@ export const data = new SlashCommandBuilder()
         .setRequired(true)
     );
 
-export async function execute(client: Client, interaction: CommandInteraction) {
+export async function execute(client: Client, interaction: ChatInputCommandInteraction) {
     const rrId = interaction.options.get(TARGET_OPTION)?.value as string;
     const emoji = interaction.options.get(EMOJI_OPTION)?.value as string;
 

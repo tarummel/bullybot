@@ -1,5 +1,5 @@
 import db from "../dbManager";
-import { Client, CommandInteraction, GuildMember, SlashCommandBuilder } from "discord.js";
+import { Client, ChatInputCommandInteraction, GuildMember, SlashCommandBuilder } from "discord.js";
 
 export const data = new SlashCommandBuilder()
     .setName("birthday_add")
@@ -77,7 +77,7 @@ export const data = new SlashCommandBuilder()
     
 
 // @typescript-eslint/no-unused-vars
-export async function execute(client: Client, interaction: CommandInteraction) {
+export async function execute(client: Client, interaction: ChatInputCommandInteraction) {
     const name = interaction.options.get("first_name")?.value as string;
     const month = interaction.options.get("month")?.value as number;
     const day = interaction.options.get("day")?.value as number;

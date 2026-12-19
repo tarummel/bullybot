@@ -1,4 +1,4 @@
-import { CommandInteraction, SlashCommandBuilder } from "discord.js";
+import { ChatInputCommandInteraction, SlashCommandBuilder } from "discord.js";
 import db from "../dbManager";
 
 const TARGET_OPTION = "target";
@@ -12,7 +12,7 @@ export const data = new SlashCommandBuilder()
         .setRequired(true)
     );
 
-export async function execute(client: any, interaction: CommandInteraction) {
+export async function execute(client: any, interaction: ChatInputCommandInteraction) {
     const rrId = interaction.options.get(TARGET_OPTION)?.value as string;
 
     if (!rrId) {

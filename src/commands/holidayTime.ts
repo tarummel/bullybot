@@ -1,4 +1,4 @@
-import { Client, CommandInteraction, SlashCommandBuilder } from "discord.js";
+import { Client, ChatInputCommandInteraction, SlashCommandBuilder } from "discord.js";
 
 const ROLE1_OPTION = "role1";
 const ROLE2_OPTION = "role2";
@@ -23,7 +23,7 @@ export const data = new SlashCommandBuilder()
         .setRequired(true)
     );
 
-export async function execute(client: Client, interaction: CommandInteraction) {
+export async function execute(client: Client, interaction: ChatInputCommandInteraction) {
     const first = interaction.options.get(ROLE1_OPTION)?.value as string;
     const second = interaction.options.get(ROLE2_OPTION)?.value as string;
     const third = interaction.options.get(ROLE3_OPTION)?.value as string;

@@ -1,4 +1,4 @@
-import { Client, CommandInteraction, SlashCommandBuilder } from "discord.js";
+import { Client, ChatInputCommandInteraction, SlashCommandBuilder } from "discord.js";
 import db from "../dbManager";
 
 
@@ -25,7 +25,7 @@ export const data = new SlashCommandBuilder()
         .setRequired(true)
     );
 
-export async function execute(client: Client, interaction: CommandInteraction) {
+export async function execute(client: Client, interaction: ChatInputCommandInteraction) {
     const username = interaction.options.get(USERNAME_OPTION)?.value as string;
     const msg = interaction.options.get(MESSAGE_OPTION)?.value as string;
     const channelId = interaction.options.get(CHANNEL_OPTION)?.value as string;

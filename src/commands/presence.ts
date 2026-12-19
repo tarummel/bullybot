@@ -1,4 +1,4 @@
-import { Client, CommandInteraction, SlashCommandBuilder } from "discord.js";
+import { Client, ChatInputCommandInteraction, SlashCommandBuilder } from "discord.js";
 
 
 const ONLINE_STATUS = "status";
@@ -56,7 +56,7 @@ export const data = new SlashCommandBuilder()
         .setRequired(true)
     )
 
-export async function execute(client: Client, interaction: CommandInteraction) {
+export async function execute(client: Client, interaction: ChatInputCommandInteraction) {
     const status = interaction.options.get(ONLINE_STATUS)?.value as string;
     const type = interaction.options.get(ACTIVITY_TYPE)?.value as number;
     const name = interaction.options.get(ACTIVITY_NAME)?.value as string;

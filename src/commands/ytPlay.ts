@@ -1,4 +1,4 @@
-import { Client, CommandInteraction, SlashCommandBuilder } from "discord.js";
+import { Client, ChatInputCommandInteraction, SlashCommandBuilder } from "discord.js";
 
 import { YoutubeManager } from "../youtubeManager";
 import helpers from "../helpers";
@@ -15,7 +15,7 @@ export const data = new SlashCommandBuilder()
         .setMinLength(1)
     );
 
-export async function execute(client: Client, interaction: CommandInteraction) {
+export async function execute(client: Client, interaction: ChatInputCommandInteraction) {
 
     if (!interaction.guildId) {
         return;

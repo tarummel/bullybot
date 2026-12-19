@@ -1,4 +1,4 @@
-import { Client, CommandInteraction, SlashCommandBuilder } from "discord.js";
+import { Client, ChatInputCommandInteraction, SlashCommandBuilder } from "discord.js";
 
 const DEFAULT_MAX_VALUE = 20;
 const MAX = "max";
@@ -14,7 +14,7 @@ export const data = new SlashCommandBuilder()
         .setMaxValue(Number.MAX_SAFE_INTEGER)
     );
 
-export async function execute(client: Client, interaction: CommandInteraction) {
+export async function execute(client: Client, interaction: ChatInputCommandInteraction) {
     const input = interaction.options.get(MAX)?.value as string;
     const maxLimit = parseInt(input) || DEFAULT_MAX_VALUE;
     const resultant = Math.floor(Math.random() * maxLimit) + 1;

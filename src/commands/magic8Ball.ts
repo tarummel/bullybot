@@ -1,4 +1,4 @@
-import { Client, CommandInteraction, SlashCommandBuilder } from "discord.js";
+import { Client, ChatInputCommandInteraction, SlashCommandBuilder } from "discord.js";
 
 
 const GOOD_ANSWERS = [
@@ -43,7 +43,7 @@ export const data = new SlashCommandBuilder()
         .setRequired(false)
     );
 
-export async function execute(_client: Client, interaction: CommandInteraction) {
+export async function execute(_client: Client, interaction: ChatInputCommandInteraction) {
     const question = interaction.options.get(QUESTION)?.value;
     const type = Math.floor(Math.random() * ANSWERS.length);
     const answer = Math.floor(Math.random() * ANSWERS[type].length);

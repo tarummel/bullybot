@@ -1,4 +1,4 @@
-import { Client, CommandInteraction, SlashCommandBuilder, MessageFlags } from "discord.js";
+import { Client, ChatInputCommandInteraction, SlashCommandBuilder, MessageFlags } from "discord.js";
 
 const MAX_POLL_SIZE = 9;
 const INT_TO_EMOJI = new Map<number, string>([
@@ -106,7 +106,7 @@ export const data = new SlashCommandBuilder()
     );
 
 // @typescript-eslint/no-unused-vars
-export async function execute(client: Client, interaction: CommandInteraction) {
+export async function execute(client: Client, interaction: ChatInputCommandInteraction) {
     const question = interaction.options.get("question")?.value;
 
     const options = [];

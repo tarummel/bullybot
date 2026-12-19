@@ -1,4 +1,4 @@
-import {  Client, ColorResolvable, CommandInteraction, EmbedBuilder, PartialGroupDMChannel, SlashCommandBuilder, TextBasedChannel, TextChannel } from "discord.js";
+import {  Client, ColorResolvable, ChatInputCommandInteraction, EmbedBuilder, PartialGroupDMChannel, SlashCommandBuilder, TextBasedChannel, TextChannel } from "discord.js";
 import db from "../dbManager";
 import helpers from "../helpers";
 
@@ -25,7 +25,7 @@ export const data = new SlashCommandBuilder()
         .setRequired(true)
     );
 
-export async function execute(client: Client, interaction: CommandInteraction) {
+export async function execute(client: Client, interaction: ChatInputCommandInteraction) {
     const title = interaction.options.get(TITLE_OPTION)?.value as string;
     const description = interaction.options.get(DESCRIPTION_OPTION)?.value as string;
     const color = interaction.options.get(COLOR_OPTION)?.value as ColorResolvable;
