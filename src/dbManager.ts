@@ -2,22 +2,22 @@ import { writeFileSync } from "fs";
 import { config } from "./config";
 import helpers from "./helpers";
 
-type Database = {
+export type Database = {
     reactionRoleMessages: ReactionRoleMessages;
     createdRoles: CreatedRoles;
     birthdays: Birthdays;
 }
 
-type ReactionRoleMessages = {
+export type ReactionRoleMessages = {
     [reactionRoleMessages: string]: ReactionRoleMessage
 }
 
-type ReactionRoleMessage = {
+export type ReactionRoleMessage = {
     id: string;
     reactionRoles: ReactionRole[];
 };
 
-type ReactionRole = {
+export type ReactionRole = {
     emoji: string;
     roleId: string;
 };
@@ -26,21 +26,21 @@ export enum CreatedRoleTypes {
     Birthday = 1,
 }
 
-type CreatedRole = {
+export type CreatedRole = {
     id: string;
     type: CreatedRoleTypes;
     guildId: string;
 };
 
-type CreatedRoles = {
+export type CreatedRoles = {
     [roleId: string]: CreatedRole;
 }
 
-type Birthdays = {
+export type Birthdays = {
     [memberId: string]: Birthday;
 }
 
-type Birthday = {
+export type Birthday = {
     id: string;
     // guildId: string;
     memberId: string;

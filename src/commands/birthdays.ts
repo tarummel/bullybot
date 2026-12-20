@@ -1,5 +1,6 @@
 import { Client, CommandInteraction, SlashCommandBuilder } from "discord.js";
 import db from "../dbManager";
+import { formatBirthdayDate } from "../birthdays";
 
 
 const UTC_TIMEZONE_OFFSET = new Map<number, string>([
@@ -40,14 +41,7 @@ export async function execute(client: Client, interaction: CommandInteraction) {
 
     for (const id in bdays) {
         const b = bdays[id];
-        const date = new Date(b.date);
-
-        const year = date.getFullYear();
-        let month = (1 + date.getMonth()).toString();
-        month = month.length > 1 ? month : '0' + month;
-        let day = date.getDate().toString();
-        day = day.length > 1 ? day : '0' + day;
-        const dateFormat = month + '/' + day + '/' + year;
+        const dateFormat = formatBirthdayDate(b.date);
 
         const timezone = UTC_TIMEZONE_OFFSET.get(b.utcTimezoneOffset);
 

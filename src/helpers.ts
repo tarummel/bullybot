@@ -1,5 +1,4 @@
 import { ChannelType, Client, Guild, TextChannel } from "discord.js";
-import db, { CreatedRoleTypes } from "./dbManager";
 import cron from "node-cron";
 import axios from "axios";
 
@@ -68,67 +67,6 @@ function replaceAllSpecialUrls(messageContent: string): string[] {
     return u;
 }
 
-function startBirthdayCronjob(client: Client) {
-    console.log("Enabling birthday cronjob");
-    cron.schedule("0 * * * *", async () => {
-        console.log("Running scheduled birthday cronjob...");
-        const utcNow = new Date();
-
-        // TODO: change this when each bot runs more than one server
-        const guild = client.guilds.cache.at(0) as Guild;
-
-        const bdays = db.getBirthdays();
-        for (const id in bdays) {
-            const b = bdays[id];
-            const bdate = new Date(b.date);
-            const tzOffset = b.utcTimezoneOffset || -5; // fallback east coast
-
-            // midnight for user's TZ from UTC TZ in hours (as millseconds)
-            const utcAdjusted = new Date();
-            utcAdjusted.setTime(utcNow.getTime() + (tzOffset*60*60*1000));
-
-            // admin-defined system channel OR fallback to the first text channel we can find
-            const channel = guild.systemChannel || guild.channels.cache.filter(c => c.type === ChannelType.GuildText).at(0) as TextChannel;
-            if (!channel) {
-                const msg = "No channel found to send birthday message!";
-                console.error(msg, "guild", guild.toJSON(), "birthday", b);
-                throw new Error(msg);
-            }
-
-            // the server owner is not in the members list
-            const member = await guild.members.fetch(b.memberId) || await guild.fetchOwner();
-            if (!member) {
-                const msg = "Couldn't get birthday member from cache";
-                console.error(msg, "guild", guild.toJSON(), "memberId", b.memberId);
-                continue;
-            }
-
-            const birthdayRole = db.getCreatedRolesByType(CreatedRoleTypes.Birthday)[0] || null;
-            const hasRole = !!member.roles.cache.get(birthdayRole.id);
-            const isBirthday = bdate.getMonth() === utcAdjusted.getMonth() &&
-                    bdate.getDate() === utcAdjusted.getDate();
-
-            // clear out old birthday havers
-            if (hasRole && !isBirthday) {
-                console.log("Removing outdated birthday for ", member.user.globalName);
-                member.roles.remove(birthdayRole.id);
-                continue;
-            }
-
-            try {
-                // celebrate!
-                if (isBirthday && !hasRole) {
-                    console.log(`Happy birthday to ${member.id}`);
-                    await channel.send(`🎉 It's ${member.user.globalName}'s birthday @everyone !!! 🎉`);
-                    // await channel.send(`Here's your present 🎁 https://itsyourbirthday.today/?name=${b.firstName} 🎁`);
-                    await member.roles.add(birthdayRole.id);
-                }
-            } catch(error: unknown) {
-                console.error(getErrorMessage(error));
-            }
-        }
-    });
-}
 
 function startTwitchOnlineCronjob(client: Client) {
     console.log("Enabling Twitch status cronjob");
@@ -170,7 +108,6 @@ function injectEmbedNewlines(text: string) {
 export default {
     getErrorMessage,
     replaceAllSpecialUrls,
-    startBirthdayCronjob,
     startTwitchOnlineCronjob,
     startCatCronjob,
     injectEmbedNewlines,
