@@ -66,7 +66,7 @@ function replaceAllSpecialUrls(messageContent: string): string[] {
     u = u.concat(_findAndReplaceUrls(TIKTOK_REGEX, filtered, 'https://tnktok.com/', '.com/'));
     u = u.concat(_findAndReplaceUrls(BLUESKY_REGEX, filtered, 'https://bskyx.app/', '.app/'));
     u = u.concat(_findAndReplaceUrls(INSTAGRAM_REGEX, filtered, 'https://oginstagram.com/', '.com/'));
-    u = u.concat(_findAndReplaceUrls(PIXIV_REGEX, filtered, 'https:/phixiv.net/', '.net/'));
+    u = u.concat(_findAndReplaceUrls(PIXIV_REGEX, filtered, 'https://phixiv.net/', '.net/'));
     return u;
 }
 
