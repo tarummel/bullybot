@@ -41,6 +41,7 @@ import * as rr_destroy from "./rrDestroy";
 import * as w2g from "./w2g";
 import * as presence from "./presence";
 import * as steal from "./steal";
+import * as steal_other from "./stealOther";
 
 // the order here controls the order of commands listed with /help
 // exported name must match the /command_name
@@ -83,4 +84,5 @@ export const commands = {
     w2g,
     presence,
     steal,
+    steal_other,
 };
