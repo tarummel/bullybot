@@ -60,10 +60,10 @@ function replaceAllSpecialUrls(messageContent: string): string[] {
     const filtered = filterHiddenContent(messageContent);
     let u: string[] = [];
     u = u.concat(_findAndReplaceUrls(TWITTER_REGEX, filtered, 'https://vxtwitter.com/', '.com/'));
-    u = u.concat(_findAndReplaceUrls(REDDIT_REGEX, filtered, 'https://rxddit.com/', '.com/'));
+    u = u.concat(_findAndReplaceUrls(REDDIT_REGEX, filtered, 'https://vxreddit.com/', '.com/'));
     u = u.concat(_findAndReplaceUrls(TIKTOK_REGEX, filtered, 'https://tnktok.com/', '.com/'));
     u = u.concat(_findAndReplaceUrls(BLUESKY_REGEX, filtered, 'https://bskyx.app/', '.app/'));
-    u = u.concat(_findAndReplaceUrls(INSTAGRAM_REGEX, filtered, 'https://kkinstagram.com/', '.com/'));
+    u = u.concat(_findAndReplaceUrls(INSTAGRAM_REGEX, filtered, 'https://oginstagram.com/', '.com/'));
     return u;
 }
 
