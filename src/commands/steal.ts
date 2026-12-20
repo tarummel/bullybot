@@ -28,13 +28,13 @@ export async function execute(client: Client, interaction: ChatInputCommandInter
     const [flag, name, id] = discordEmoji.slice(1, -1)?.split(":");
 
     guild.emojis.create({ attachment: `https://cdn.discordapp.com/emojis/${id}`, name })
-    .then((emoji) => {
-        interaction.reply({
-            content: `Added ${emoji}`,
-            allowedMentions: { repliedUser: false },
+        .then((emoji) => {
+            interaction.reply({
+                content: `Added ${emoji}`,
+                allowedMentions: { repliedUser: false },
+            });
+        }).catch((e) => {
+            console.error(`Error when stealing ${flag}:${name}:${id}. Error: ${e}`);
+            interaction.reply({ content: "👎"});
         });
-    }).catch((e) => {
-        console.error(`Error when stealing ${flag}:${name}:${id}. Error: ${e}`);
-        interaction.reply({ content: `👎`});
-    });
 }

@@ -54,7 +54,7 @@ class YoutubeManagerSingleton {
     }
 
     async play(guildId: string, voiceChannel: VoiceChannel, keyworksOrUrl: string) {
-        const video = await this.getVideoMetaData(keyworksOrUrl)
+        const video = await this.getVideoMetaData(keyworksOrUrl);
         if (!video) {
             return;
         }
@@ -423,7 +423,7 @@ class YoutubeManagerSingleton {
                 // can't use for.. in.. because es2015
                 guilds.forEach((gId) => {
                     adapters.get(gId)?.destroy();
-                })
+                });
             }
             trackedShards.delete(shardId);
         });

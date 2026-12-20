@@ -36,5 +36,5 @@ export async function execute(client: Client, interaction: ChatInputCommandInter
 
     // create database object
 
-    await interaction.reply({ content: ``, ephemeral: true })
+    await interaction.reply({ content: "", ephemeral: true });
 }

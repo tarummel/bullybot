@@ -41,7 +41,7 @@ export async function execute(client: Client, interaction: ChatInputCommandInter
         return;
     }
 
-    let members = Array.from(guild.members.cache.values());
+    const members = Array.from(guild.members.cache.values());
     if (!members.length) {
         interaction.reply({
             content: "Something went wrong! Try again?",

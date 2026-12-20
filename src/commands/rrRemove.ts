@@ -35,7 +35,7 @@ export async function execute(client: Client, interaction: ChatInputCommandInter
 
     const existingRR = db.getReactionRoleMessage(rrId);
     if (!existingRR) {
-        await interaction.reply({ content: `That isn't a Reaction Role message!`, ephemeral: true });
+        await interaction.reply({ content: "That isn't a Reaction Role message!", ephemeral: true });
         return;
     }
 

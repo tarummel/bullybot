@@ -59,11 +59,11 @@ const INSTAGRAM_REGEX = /https:\/\/(www\.)?instagram\.com\/reel\/[a-zA-Z0-9_]{11
 function replaceAllSpecialUrls(messageContent: string): string[] {
     const filtered = filterHiddenContent(messageContent);
     let u: string[] = [];
-    u = u.concat(_findAndReplaceUrls(TWITTER_REGEX, filtered, 'https://vxtwitter.com/', '.com/'));
-    u = u.concat(_findAndReplaceUrls(REDDIT_REGEX, filtered, 'https://vxreddit.com/', '.com/'));
-    u = u.concat(_findAndReplaceUrls(TIKTOK_REGEX, filtered, 'https://tnktok.com/', '.com/'));
-    u = u.concat(_findAndReplaceUrls(BLUESKY_REGEX, filtered, 'https://bskyx.app/', '.app/'));
-    u = u.concat(_findAndReplaceUrls(INSTAGRAM_REGEX, filtered, 'https://oginstagram.com/', '.com/'));
+    u = u.concat(_findAndReplaceUrls(TWITTER_REGEX, filtered, "https://vxtwitter.com/", ".com/"));
+    u = u.concat(_findAndReplaceUrls(REDDIT_REGEX, filtered, "https://vxreddit.com/", ".com/"));
+    u = u.concat(_findAndReplaceUrls(TIKTOK_REGEX, filtered, "https://tnktok.com/", ".com/"));
+    u = u.concat(_findAndReplaceUrls(BLUESKY_REGEX, filtered, "https://bskyx.app/", ".app/"));
+    u = u.concat(_findAndReplaceUrls(INSTAGRAM_REGEX, filtered, "https://oginstagram.com/", ".com/"));
     return u;
 }
 
@@ -78,7 +78,7 @@ function startTwitchOnlineCronjob(client: Client) {
                 url: `https://static-cdn.jtvnw.net/previews-ttv/live_user_${nickname}-1x1.jpg`,
                 maxRedirects: 0,
                 validateStatus: function(status) {
-                    return status == 200 || status == 302
+                    return status == 200 || status == 302;
                 }
             });
         } catch (e: unknown) {
@@ -90,13 +90,13 @@ function startTwitchOnlineCronjob(client: Client) {
 }
 
 function startCatCronjob(client: Client) {
-    console.log('Enabling 19th Cat cronjob');
+    console.log("Enabling 19th Cat cronjob");
     cron.schedule("0 8 19 * *", async () => {
-        console.log('Posting 19th cat');
+        console.log("Posting 19th cat");
         // TODO: change this when each bot runs more than one server
         const guild = client.guilds.cache.at(0) as Guild;
         const channel = guild.systemChannel as TextChannel;
-        await channel.send('https://tenor.com/bVgiq.gif');
+        await channel.send("https://tenor.com/bVgiq.gif");
     });
 }
 

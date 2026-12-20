@@ -76,7 +76,7 @@ class dbManager {
         try {
             writeFileSync(this.path, JSON.stringify(this.db, null, 2));
         } catch (error: unknown) {
-            console.log(helpers.getErrorMessage(error))
+            console.log(helpers.getErrorMessage(error));
         }
         console.log("Done saving.");
     }

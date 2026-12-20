@@ -33,7 +33,7 @@ export async function execute(client: any, interaction: ChatInputCommandInteract
     }
 
     if (!db.getReactionRoleMessage(rrId) || message.embeds.length != 1) {
-        await interaction.reply({ content: `No internal Reaction Role message found. If this is wrong, you should delete it and /rr_build again.`, ephemeral: true });
+        await interaction.reply({ content: "No internal Reaction Role message found. If this is wrong, you should delete it and /rr_build again.", ephemeral: true });
         return;
     }
 

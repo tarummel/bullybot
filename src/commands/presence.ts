@@ -54,7 +54,7 @@ export const data = new SlashCommandBuilder()
         .setName("name")
         .setDescription("Activity Name")
         .setRequired(true)
-    )
+    );
 
 export async function execute(client: Client, interaction: ChatInputCommandInteraction) {
     const status = interaction.options.get(ONLINE_STATUS)?.value as string;

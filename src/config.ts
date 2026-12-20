@@ -14,7 +14,7 @@ const {
 } = process.env;
 
 if (!NODE_ENV) {
-    throw new ReferenceError('NODE_ENV not specified');
+    throw new ReferenceError("NODE_ENV not specified");
 }
 
 if (!NODE_ENV_STATES.includes(NODE_ENV)) {
@@ -22,15 +22,15 @@ if (!NODE_ENV_STATES.includes(NODE_ENV)) {
 }
 
 if (!DISCORD_TOKEN || !APPLICATION_ID) {
-    throw new ReferenceError('Missing Discord TOKEN and/or APPLICATION_ID credentials');
+    throw new ReferenceError("Missing Discord TOKEN and/or APPLICATION_ID credentials");
 }
 
 if (!DB_PATH) {
-    throw new ReferenceError('DB_PATH not specified');
+    throw new ReferenceError("DB_PATH not specified");
 }
 
 if (!YOUTUBE_API_KEY) {
-    console.warn('WARNING! YOUTUBE_API_KEY not found in .env. Youtube queries will not work!');
+    console.warn("WARNING! YOUTUBE_API_KEY not found in .env. Youtube queries will not work!");
 }
 
 // if (!YOUTUBE_ACCESS_KEY) {
@@ -38,21 +38,21 @@ if (!YOUTUBE_API_KEY) {
 // }
 
 if (!W2G_URL) {
-    console.warn("WARNING: W2G_URL not found in .env. /w2g is DISABLED")
+    console.warn("WARNING: W2G_URL not found in .env. /w2g is DISABLED");
 }
 
-const enableBirthdayCronjob = ENABLE_BIRTHDAY_CRONJOB === 'true';
-const enableCatCronjob = ENABLE_CAT_CRONJOB === 'true';
-const enableTwitchCronjob = ENABLE_TWITCH_ALERTS_CRONJOB === 'true';
+const enableBirthdayCronjob = ENABLE_BIRTHDAY_CRONJOB === "true";
+const enableCatCronjob = ENABLE_CAT_CRONJOB === "true";
+const enableTwitchCronjob = ENABLE_TWITCH_ALERTS_CRONJOB === "true";
 
 if (!enableBirthdayCronjob) {
-    console.warn("WARNING: Birthday cronjob is DISABLED")
+    console.warn("WARNING: Birthday cronjob is DISABLED");
 }
 if (!enableCatCronjob) {
-    console.warn("WARNING: Cat cronjob is DISABLED")
+    console.warn("WARNING: Cat cronjob is DISABLED");
 }
 if (!enableTwitchCronjob) {
-    console.warn("WARNING: Twitch alerts cronjob is DISABLED")
+    console.warn("WARNING: Twitch alerts cronjob is DISABLED");
 }
 
 const isYoutubeAPIAvailable = !!YOUTUBE_API_KEY; // && !!YOUTUBE_ACCESS_KEY;
