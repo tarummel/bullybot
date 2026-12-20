@@ -1,4 +1,4 @@
-import { Client, Guild, TextChannel } from "discord.js";
+import { ChannelType, Client, Guild, TextChannel } from "discord.js";
 import cron from "node-cron";
 import axios from "axios";
 
@@ -16,6 +16,15 @@ function getErrorMessage(error: unknown): string {
     }
   
     return msg;
+}
+
+/**
+ * The channel the bot uses for its announcements (birthdays, event notifications): the
+ * admin-defined system channel, otherwise the first text channel we can find.
+ */
+function getAnnouncementChannel(guild: Guild): TextChannel | undefined {
+    return guild.systemChannel ??
+        guild.channels.cache.find((c): c is TextChannel => c.type === ChannelType.GuildText);
 }
 
 function _findAndReplaceUrls(regex: RegExp, content: string, replacementUrl: string, targetKey: string) : string[] {
@@ -61,12 +70,12 @@ const PIXIV_REGEX = /https:\/\/(www\.)?pixiv\.net\/en\/artworks\/[a-zA-Z0-9_]{9}
 function replaceAllSpecialUrls(messageContent: string): string[] {
     const filtered = filterHiddenContent(messageContent);
     let u: string[] = [];
-    u = u.concat(_findAndReplaceUrls(TWITTER_REGEX, filtered, 'https://vxtwitter.com/', '.com/'));
-    u = u.concat(_findAndReplaceUrls(REDDIT_REGEX, filtered, 'https://vxreddit.com/', '.com/'));
-    u = u.concat(_findAndReplaceUrls(TIKTOK_REGEX, filtered, 'https://tnktok.com/', '.com/'));
-    u = u.concat(_findAndReplaceUrls(BLUESKY_REGEX, filtered, 'https://bskyx.app/', '.app/'));
-    u = u.concat(_findAndReplaceUrls(INSTAGRAM_REGEX, filtered, 'https://oginstagram.com/', '.com/'));
-    u = u.concat(_findAndReplaceUrls(PIXIV_REGEX, filtered, 'https://phixiv.net/', '.net/'));
+    u = u.concat(_findAndReplaceUrls(TWITTER_REGEX, filtered, "https://vxtwitter.com/", ".com/"));
+    u = u.concat(_findAndReplaceUrls(REDDIT_REGEX, filtered, "https://vxreddit.com/", ".com/"));
+    u = u.concat(_findAndReplaceUrls(TIKTOK_REGEX, filtered, "https://tnktok.com/", ".com/"));
+    u = u.concat(_findAndReplaceUrls(BLUESKY_REGEX, filtered, "https://bskyx.app/", ".app/"));
+    u = u.concat(_findAndReplaceUrls(INSTAGRAM_REGEX, filtered, "https://oginstagram.com/", ".com/"));
+    u = u.concat(_findAndReplaceUrls(PIXIV_REGEX, filtered, "https://phixiv.net/", ".net/"));
     return u;
 }
 
@@ -110,6 +119,7 @@ function injectEmbedNewlines(text: string) {
 
 export default {
     getErrorMessage,
+    getAnnouncementChannel,
     replaceAllSpecialUrls,
     startTwitchOnlineCronjob,
     startCatCronjob,

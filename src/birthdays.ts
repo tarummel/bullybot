@@ -1,4 +1,5 @@
 import { ActivityType, ChannelType, Client, PresenceUpdateStatus, TextChannel } from "discord.js";
+import { Client } from "discord.js";
 import cron from "node-cron";
 import helpers from "./helpers";
 import db, { Birthday, CreatedRoleTypes } from "./dbManager";
@@ -234,8 +235,7 @@ export async function doBirthdayCheck(client: Client, utcNow: Date = new Date())
     }
 
     // admin-defined system channel OR fallback to the first text channel we can find
-    const channel = guild.systemChannel ??
-        guild.channels.cache.find((c): c is TextChannel => c.type === ChannelType.GuildText);
+    const channel = helpers.getAnnouncementChannel(guild);
     if (!channel) {
         console.error("No channel found to send birthday message!", "guild", guild.id);
         return;
