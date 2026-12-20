@@ -6,8 +6,9 @@
   "scripts": {
     "build": "tsc --build",
     "start": "node ./build/index.js",
-    "test": "tsc --build && node --test build/tests/birthdays.test.js",
-    "test:tz": "tsc --build && TZ=UTC node --test build/tests/birthdays.test.js && TZ=America/Denver node --test build/tests/birthdays.test.js && TZ=Europe/Berlin node --test build/tests/birthdays.test.js && TZ=Pacific/Auckland node --test build/tests/birthdays.test.js",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "typecheck": "tsc --noEmit",
     "dev": "./node_modules/nodemon/bin/nodemon.js -e ts --exec \"npm run build && npm run start\"",
     "lint": "npx eslint src/ --format stylish",
     "lintfix": "npx eslint --fix src/ "
@@ -25,15 +26,13 @@
     "sodium-native": "^4.0.10"
   },
   "devDependencies": {
-    "@babel/core": "^7.23.2",
-    "@babel/preset-env": "^7.23.2",
-    "@babel/preset-typescript": "^7.23.2",
     "@eslint/js": "^9.12.0",
     "@types/node-cron": "^3.0.11",
     "@typescript-eslint/eslint-plugin": "^8.8.0",
     "@typescript-eslint/parser": "^8.8.0",
     "eslint": "^9.12.0",
     "nodemon": "^3.0.1",
-    "typescript": "^5.2.2"
+    "typescript": "^5.2.2",
+    "vitest": "^5.1.2"
   }
 }
