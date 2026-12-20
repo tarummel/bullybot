@@ -55,15 +55,18 @@ const TIKTOK_REGEX = /https:\/\/(www\.)?tiktok\.com\/@[a-zA-Z0-9_]{1,24}\/video\
 const BLUESKY_REGEX = /https:\/\/bsky\.app\/profile\/.{1,50}\/post\/[a-zA-Z0-9]{13}/g;
 // https://bsky.app/profile/[username].bsky.social/post/[contentId]
 const INSTAGRAM_REGEX = /https:\/\/(www\.)?instagram\.com\/reel\/[a-zA-Z0-9_]{11}/g;
+// https://pixiv.net/en/artworks/[contentId]
+const PIXIV_REGEX = /https:\/\/(www\.)?pixiv\.net\/en\/artworks\/[a-zA-Z0-9_]{9}/g;
 
 function replaceAllSpecialUrls(messageContent: string): string[] {
     const filtered = filterHiddenContent(messageContent);
     let u: string[] = [];
-    u = u.concat(_findAndReplaceUrls(TWITTER_REGEX, filtered, "https://vxtwitter.com/", ".com/"));
-    u = u.concat(_findAndReplaceUrls(REDDIT_REGEX, filtered, "https://vxreddit.com/", ".com/"));
-    u = u.concat(_findAndReplaceUrls(TIKTOK_REGEX, filtered, "https://tnktok.com/", ".com/"));
-    u = u.concat(_findAndReplaceUrls(BLUESKY_REGEX, filtered, "https://bskyx.app/", ".app/"));
-    u = u.concat(_findAndReplaceUrls(INSTAGRAM_REGEX, filtered, "https://oginstagram.com/", ".com/"));
+    u = u.concat(_findAndReplaceUrls(TWITTER_REGEX, filtered, 'https://vxtwitter.com/', '.com/'));
+    u = u.concat(_findAndReplaceUrls(REDDIT_REGEX, filtered, 'https://vxreddit.com/', '.com/'));
+    u = u.concat(_findAndReplaceUrls(TIKTOK_REGEX, filtered, 'https://tnktok.com/', '.com/'));
+    u = u.concat(_findAndReplaceUrls(BLUESKY_REGEX, filtered, 'https://bskyx.app/', '.app/'));
+    u = u.concat(_findAndReplaceUrls(INSTAGRAM_REGEX, filtered, 'https://oginstagram.com/', '.com/'));
+    u = u.concat(_findAndReplaceUrls(PIXIV_REGEX, filtered, 'https:/phixiv.net/', '.net/'));
     return u;
 }
 
