@@ -1,6 +1,7 @@
 import { Client, Events, GatewayDispatchEvents, GatewayVoiceServerUpdateDispatchData, GatewayVoiceStateUpdateDispatchData, Guild, Snowflake, Status, VoiceBasedChannel, VoiceChannel } from "discord.js";
 import { joinVoiceChannel, DiscordGatewayAdapterLibraryMethods, DiscordGatewayAdapterCreator, entersState, VoiceConnectionStatus, VoiceConnection, StreamType, createAudioResource, createAudioPlayer, AudioPlayerStatus, AudioPlayer } from "@discordjs/voice";
-import ytdl from "@distube/ytdl-core";
+// eslint-disable-next-line @typescript-eslint/no-require-imports -- ytdl-core's types use `export =`, and `import = require` is the form that compiles with or without esModuleInterop
+import ytdl = require("@distube/ytdl-core");
 import helpers from "./helpers";
 import axios from "axios";
 import { config } from "./config";

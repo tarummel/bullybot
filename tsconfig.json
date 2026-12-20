@@ -4,14 +4,13 @@
         "module": "CommonJS",
         "rootDir": "src",
         "outDir": "build",
-        "baseUrl": ".",
         "removeComments": true,
         "resolveJsonModule": true,
-        "esModuleInterop": true,
         "forceConsistentCasingInFileNames": true,
         "strict": true,
         "strictNullChecks": true,
-        "skipLibCheck": true
+        "skipLibCheck": true,
+        "paths": { "*": ["./*"] }
     },
     "include": [
         "**/*"

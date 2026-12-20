@@ -67,7 +67,7 @@ class dbManager {
         return Math.floor(Math.random() * Date.now()).toString(16);
     }
 
-    save() {
+    save(): boolean {
         if (!this.dirty) {
             console.log("No database save required.");
             return false;
@@ -77,9 +77,13 @@ class dbManager {
         try {
             writeFileSync(this.path, JSON.stringify(this.db, null, 2));
         } catch (error: unknown) {
+            // stay dirty so a later save() tries again
             console.log(helpers.getErrorMessage(error));
+            return false;
         }
+        this.dirty = false;
         console.log("Done saving.");
+        return true;
     }
 
     getAllReactionRoleMessages(): ReactionRoleMessages {
@@ -219,9 +223,15 @@ class dbManager {
 
     deleteReactionRole(messageId: string, emoji: string): boolean {
         const message = this.getReactionRoleMessage(messageId);
+        if (!message) {
+            console.log("Skipping delete for", messageId);
+            return false;
+        }
+
         for (let i = 0; i < message.reactionRoles.length; i++) {
             if (message.reactionRoles[i].emoji === emoji) {
-                message.reactionRoles.slice(i, 1);
+                message.reactionRoles.splice(i, 1);
+                this.dirty = true;
                 return true;
             }
         }
