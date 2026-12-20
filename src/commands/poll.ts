@@ -131,7 +131,7 @@ export async function execute(client: Client, interaction: ChatInputCommandInter
         if (emoji) {
             try {
                 await msg.react(emoji);
-            } catch (e: unknown) {
+            } catch {
                 await msg.react(emoji);
             }
         }

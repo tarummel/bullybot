@@ -33,7 +33,7 @@ export async function execute(client: Client, interaction: ChatInputCommandInter
 
     const voiceChannel = member.voice.channel;
     if (!voiceChannel) {
-        interaction.reply("This command only works if you're in a voice channel!")
+        interaction.reply("This command only works if you're in a voice channel!");
         return;
     }
 
@@ -54,7 +54,7 @@ export async function execute(client: Client, interaction: ChatInputCommandInter
     });
 
     try {
-        // @ts-ignore
+        // @ts-expect-error: VoiceBasedChannel may be a StageChannel, but playVideo() takes a VoiceChannel
         await YoutubeManager.playVideo(interaction.guildId, voiceChannel, video);
     } catch (error: any) {
         console.error("Error during video playback: ", helpers.getErrorMessage(error));

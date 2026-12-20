@@ -24,6 +24,7 @@ const {
     isRealCalendarDate,
     parseBirthdayDate,
     toDateString,
+    // eslint-disable-next-line @typescript-eslint/no-require-imports -- must run after the env vars above are set; an import would be hoisted above them
 } = require("../birthdays") as typeof import("../birthdays");
 
 // Build a UTC instant: utc(2026, 12, 31, 23, 59, 59)

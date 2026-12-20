@@ -1,4 +1,4 @@
-import {  Client, ColorResolvable, ChatInputCommandInteraction, EmbedBuilder, PartialGroupDMChannel, SlashCommandBuilder, TextBasedChannel, TextChannel } from "discord.js";
+import {  Client, ColorResolvable, ChatInputCommandInteraction, EmbedBuilder, SlashCommandBuilder, TextChannel } from "discord.js";
 import db from "../dbManager";
 import helpers from "../helpers";
 
@@ -39,16 +39,16 @@ export async function execute(client: Client, interaction: ChatInputCommandInter
 
     const embed = new EmbedBuilder()
         .setTitle(title)
-        .setDescription(multilineDesc)
+        .setDescription(multilineDesc);
     try {
         embed.setColor(color);
-    } catch (e: unknown) {
+    } catch {
         embed.setColor(0xFFFFFF);
     }
 
     const channel = interaction.channel as TextChannel;
     if (!channel) {
-        interaction.reply({ content: `Something went seriously wrong!`, ephemeral: true })
+        interaction.reply({ content: "Something went seriously wrong!", ephemeral: true });
         console.error("Unexpected no channel found on interaction:", interaction);
         return;
     }
@@ -56,14 +56,14 @@ export async function execute(client: Client, interaction: ChatInputCommandInter
     let rr = null;
     try {
         rr = await channel.send({ embeds: [embed] });
-    } catch (e: any) {
+    } catch {
         await interaction.reply({ content: "Something went wrong. Try redo-ing that command again (try up-arrow key to preview history)", ephemeral: true });
-        console.error(`Something went wrong responding to ${channel.name}`)
+        console.error(`Something went wrong responding to ${channel.name}`);
         return;
     }
 
     db.addReactionRoleMessage(rr.id, []);
     db.save();
 
-    await interaction.reply({ content: `This Reaction Role ID is **${rr.id}**. You can also find this by right-clicking the message and selecting "**Copy Message ID**" at any time.`, ephemeral: true })
+    await interaction.reply({ content: `This Reaction Role ID is **${rr.id}**. You can also find this by right-clicking the message and selecting "**Copy Message ID**" at any time.`, ephemeral: true });
 }

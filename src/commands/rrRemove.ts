@@ -3,7 +3,6 @@ import db from "../dbManager";
 
 const TARGET_OPTION = "target";
 const EMOJI_OPTION = "emoji";
-const ROLE_OPTION = "role";
 
 export const data = new SlashCommandBuilder()
     .setName("rr_remove")
@@ -35,7 +34,7 @@ export async function execute(client: Client, interaction: ChatInputCommandInter
 
     const existingRR = db.getReactionRoleMessage(rrId);
     if (!existingRR) {
-        await interaction.reply({ content: `That isn't a Reaction Role message!`, ephemeral: true });
+        await interaction.reply({ content: "That isn't a Reaction Role message!", ephemeral: true });
         return;
     }
 

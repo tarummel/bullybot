@@ -5,15 +5,6 @@ const ONLINE_STATUS = "status";
 const ACTIVITY_NAME = "name";
 const ACTIVITY_TYPE = "type";
 
-const TYPE_STR_TO_NUM = new Map<string, number>([
-    ["Playing", 0],
-    ["Streaming", 1],
-    ["Listening", 2],
-    ["Watching", 3],
-    ["Competing", 5],
-    ["Custom", 4],
-]);
-
 const TYPE_NUM_TO_STRING = new Map<number, string>([
     [0, "Playing"],
     [1, "Streaming"],
@@ -54,7 +45,7 @@ export const data = new SlashCommandBuilder()
         .setName("name")
         .setDescription("Activity Name")
         .setRequired(true)
-    )
+    );
 
 export async function execute(client: Client, interaction: ChatInputCommandInteraction) {
     const status = interaction.options.get(ONLINE_STATUS)?.value as string;
@@ -66,7 +57,7 @@ export async function execute(client: Client, interaction: ChatInputCommandInter
     }
 
     client.user.setPresence({
-        // @ts-ignore
+        // @ts-expect-error: status is a plain string, but setPresence() expects a PresenceStatusData
         status,
         activities: [{
             name,

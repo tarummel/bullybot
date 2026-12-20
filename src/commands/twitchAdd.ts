@@ -1,5 +1,4 @@
 import { Client, ChatInputCommandInteraction, SlashCommandBuilder } from "discord.js";
-import db from "../dbManager";
 
 
 const USERNAME_OPTION = "username";
@@ -36,5 +35,5 @@ export async function execute(client: Client, interaction: ChatInputCommandInter
 
     // create database object
 
-    await interaction.reply({ content: ``, ephemeral: true })
+    await interaction.reply({ content: "", ephemeral: true });
 }

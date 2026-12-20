@@ -12,10 +12,10 @@ export const data = new SlashCommandBuilder()
         .setDescription("Should autoplay?")
         .setRequired(true)
         .addChoices(
-            { name: 'Yes', value: 1 },
-            { name: 'No', value: 0 },
+            { name: "Yes", value: 1 },
+            { name: "No", value: 0 },
         )
-    )
+    );
 
 export async function execute(client: Client, interaction: ChatInputCommandInteraction) {
     if (!interaction.guildId) {
@@ -25,7 +25,7 @@ export async function execute(client: Client, interaction: ChatInputCommandInter
     const autoplayFlag = interaction.options.get(AUTOPLAY)?.value as number;
     YoutubeManager.setAutoPlay(interaction.guildId, !!autoplayFlag);
 
-    const msg = autoplayFlag ? "Autoplay ENABLED" : "Autoplay DISABLED"
+    const msg = autoplayFlag ? "Autoplay ENABLED" : "Autoplay DISABLED";
     interaction.reply({
         content: msg,
         allowedMentions: { repliedUser: false },

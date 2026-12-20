@@ -23,7 +23,7 @@ export async function execute(client: Client, interaction: CommandInteraction) {
 
     const voiceChannel = member.voice.channel;
     if (!voiceChannel) {
-        interaction.reply("This command only works if you're in a voice channel!")
+        interaction.reply("This command only works if you're in a voice channel!");
         return;
     }
 
@@ -31,6 +31,6 @@ export async function execute(client: Client, interaction: CommandInteraction) {
         content: "Joining...",
         allowedMentions: { repliedUser: false },
     });
-    // @ts-ignore
+    // @ts-expect-error: VoiceBasedChannel may be a StageChannel, but join() takes a VoiceChannel
     YoutubeManager.join(guild.id, voiceChannel);
 }

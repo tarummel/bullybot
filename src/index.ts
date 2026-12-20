@@ -61,20 +61,20 @@ client.on(Events.MessageCreate, async (message) => {
 });
 
 // client.on(Events.MessageDelete, async (message) => {
-    // if (message.partial) {
-    //     await message.fetch(true);
-    // }
+// if (message.partial) {
+//     await message.fetch(true);
+// }
 
-    // // ignore DMs
-    // if (!message.guild) {
-    //     return;
-    // }
+// // ignore DMs
+// if (!message.guild) {
+//     return;
+// }
 
-    // if (db.getReactionRoleMessage(message.id)) {
-    //     console.log(`Reaction Role Message ${message.id} deleted, clearing from DB`)
-    //     db.deleteReactionRoleMessage(message.id);
-    //     db.save();
-    // }
+// if (db.getReactionRoleMessage(message.id)) {
+//     console.log(`Reaction Role Message ${message.id} deleted, clearing from DB`)
+//     db.deleteReactionRoleMessage(message.id);
+//     db.save();
+// }
 // });
 
 async function handleMessageReaction(type: string, reaction: MessageReaction | PartialMessageReaction, user: User | PartialUser) {
@@ -182,15 +182,15 @@ client.on(Events.InteractionCreate, async (interaction) => {
 });
 
 client.once(Events.ClientReady, async () => {
-    console.log('Discord client ready');
+    console.log("Discord client ready");
 
     const guildIds = client.guilds.cache.map(guild => guild.id);
     if (!guildIds.length) {
-        throw Error('Failed to get guildIds for command refresh');
+        throw Error("Failed to get guildIds for command refresh");
     }
 
     for (const guildId of guildIds) {
-        console.log('Deploying commands to Guild:', guildId);
+        console.log("Deploying commands to Guild:", guildId);
         await deployCommands({ guildId: guildId });
     }
 
@@ -201,7 +201,7 @@ client.once(Events.ClientReady, async () => {
         helpers.startCatCronjob(client);
     }
     if (config.enableTwitchCronjob) {
-        helpers.startTwitchOnlineCronjob(client);    
+        helpers.startTwitchOnlineCronjob();
     }
 });
 
@@ -211,13 +211,14 @@ async function clientConnect() {
 
 client.on(Events.ShardDisconnect, async () => {
     setTimeout(() => {
-        console.log("Disconnected. Waiting 60 seconds before trying to reconnect.")
+        console.log("Disconnected. Waiting 60 seconds before trying to reconnect.");
     }, 60 * 1000);
     clientConnect();
 });
 
 async function main() {
-    require('./logger');
+    // eslint-disable-next-line @typescript-eslint/no-require-imports -- loaded here, after the other modules, so it only patches console at startup
+    require("./logger");
     clientConnect();
 }
 

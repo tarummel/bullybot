@@ -77,7 +77,7 @@ export const data = new SlashCommandBuilder()
         )
     );
  
-// eslint-disable-next-line @typescript-eslint/no-unused-vars
+ 
 export async function execute(client: Client, interaction: ChatInputCommandInteraction) {
     const name = interaction.options.getString("first_name", true).trim();
     const month = interaction.options.getInteger("month", true);

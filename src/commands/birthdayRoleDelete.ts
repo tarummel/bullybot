@@ -1,4 +1,4 @@
-import { Client, CommandInteraction, GuildMember, SlashCommandBuilder } from "discord.js";
+import { Client, CommandInteraction, SlashCommandBuilder } from "discord.js";
 import db from "../dbManager";
 
 export const data = new SlashCommandBuilder()

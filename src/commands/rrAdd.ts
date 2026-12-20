@@ -49,5 +49,5 @@ export async function execute(client: Client, interaction: ChatInputCommandInter
     db.save();
 
     message.react(emoji);
-    await interaction.reply({ content: `${emoji} linked to ${roleName}`, ephemeral: true })
+    await interaction.reply({ content: `${emoji} linked to ${roleName}`, ephemeral: true });
 }

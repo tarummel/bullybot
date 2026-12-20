@@ -13,22 +13,22 @@ import * as birthday_delete from "./birthdayDelete";
 import * as birthday_role_create from "./birthdayRoleCreate";
 import * as birthday_role_delete from "./birthdayRoleDelete";
 
-import * as join from "./join";
-import * as disconnect from "./disconnect";
+// import * as join from "./join";
+// import * as disconnect from "./disconnect";
 
-import * as yt_add from "./ytAdd";
-import * as yt_autoplay from "./ytAutoPlay";
-import * as yt_clear from "./ytClear";
-import * as yt_current from "./ytCurrent";
-import * as yt_pause from "./ytPause";
-import * as yt_play from "./ytPlay";
-import * as yt_queue from "./ytQueue";
-import * as yt_remove from "./ytRemove";
-import * as yt_shuffle from "./ytShuffle";
-import * as yt_skip from "./ytSkip";
-import * as yt_start from "./ytStart";
-import * as yt_stop from "./ytStop";
-import * as yt_search from "./ytSearch";
+// import * as yt_add from "./ytAdd";
+// import * as yt_autoplay from "./ytAutoPlay";
+// import * as yt_clear from "./ytClear";
+// import * as yt_current from "./ytCurrent";
+// import * as yt_pause from "./ytPause";
+// import * as yt_play from "./ytPlay";
+// import * as yt_queue from "./ytQueue";
+// import * as yt_remove from "./ytRemove";
+// import * as yt_shuffle from "./ytShuffle";
+// import * as yt_skip from "./ytSkip";
+// import * as yt_start from "./ytStart";
+// import * as yt_stop from "./ytStop";
+// import * as yt_search from "./ytSearch";
 
 import * as rr_build from "./rrBuild";
 import * as rr_add from "./rrAdd";
@@ -59,21 +59,21 @@ export const commands = {
     birthday_delete,
     birthday_role_create,
     birthday_role_delete,
-    join,
-    disconnect,
-    yt_current,
-    yt_play,
-    yt_stop,
-    yt_queue,
-    yt_start,
-    yt_pause,
-    yt_add,
-    yt_remove,
-    yt_skip,
-    yt_clear,
-    yt_shuffle,
+    // join,
+    // disconnect,
+    // yt_current,
+    // yt_play,
+    // yt_stop,
+    // yt_queue,
+    // yt_start,
+    // yt_pause,
+    // yt_add,
+    // yt_remove,
+    // yt_skip,
+    // yt_clear,
+    // yt_shuffle,
     // yt_search,
-    yt_autoplay,
+    // yt_autoplay,
     rr_build,
     rr_destroy,
     rr_add,

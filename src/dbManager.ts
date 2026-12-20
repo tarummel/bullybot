@@ -59,6 +59,7 @@ class dbManager {
         this.hasLoaded = false;
         this.dirty = false;
         this.path = config.DB_PATH;
+        // eslint-disable-next-line @typescript-eslint/no-require-imports -- require() resolves DB_PATH relative to this file; reading it with fs would resolve it from the working directory
         this.db = require(config.DB_PATH);
     }
 
@@ -76,7 +77,7 @@ class dbManager {
         try {
             writeFileSync(this.path, JSON.stringify(this.db, null, 2));
         } catch (error: unknown) {
-            console.log(helpers.getErrorMessage(error))
+            console.log(helpers.getErrorMessage(error));
         }
         console.log("Done saving.");
     }

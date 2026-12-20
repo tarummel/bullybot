@@ -45,11 +45,11 @@ export async function execute(client: Client, interaction: CommandInteraction) {
 
         const timezone = UTC_TIMEZONE_OFFSET.get(b.utcTimezoneOffset);
 
-        prettyBdays.push(`${b.firstName} - ${dateFormat} (${timezone})`)
+        prettyBdays.push(`${b.firstName} - ${dateFormat} (${timezone})`);
     }
 
     interaction.reply({
-        content: `\`\`\`${prettyBdays.join('\n')}\`\`\``,
+        content: `\`\`\`${prettyBdays.join("\n")}\`\`\``,
         allowedMentions: { repliedUser: false },
     });
 }
