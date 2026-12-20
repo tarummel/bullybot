@@ -1,5 +1,4 @@
-import { ActivityType, ChannelType, Client, PresenceUpdateStatus, TextChannel } from "discord.js";
-import { Client } from "discord.js";
+import { ActivityType, Client, PresenceUpdateStatus } from "discord.js";
 import cron from "node-cron";
 import helpers from "./helpers";
 import db, { Birthday, CreatedRoleTypes } from "./dbManager";
