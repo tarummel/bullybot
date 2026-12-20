@@ -6,6 +6,8 @@
   "scripts": {
     "build": "tsc --build",
     "start": "node ./build/index.js",
+    "test": "tsc --build && node --test build/tests/birthdays.test.js",
+    "test:tz": "tsc --build && TZ=UTC node --test build/tests/birthdays.test.js && TZ=America/Denver node --test build/tests/birthdays.test.js && TZ=Europe/Berlin node --test build/tests/birthdays.test.js && TZ=Pacific/Auckland node --test build/tests/birthdays.test.js",
     "dev": "./node_modules/nodemon/bin/nodemon.js -e ts --exec \"npm run build && npm run start\"",
     "lint": "npx eslint src/ --format stylish",
     "lintfix": "npx eslint --fix src/ "

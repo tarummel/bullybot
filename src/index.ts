@@ -4,6 +4,7 @@ import { commands } from "./commands";
 import { config } from "./config";
 import db from "./dbManager";
 import helpers from "./helpers";
+import { startBirthdayCronjob } from "./birthdays";
 import { YoutubeManager } from "./youtubeManager";
 
 
@@ -194,7 +195,7 @@ client.once(Events.ClientReady, async () => {
     }
 
     if (config.enableBirthdayCronjob) {
-        helpers.startBirthdayCronjob(client);
+        startBirthdayCronjob(client);
     }
     if (config.enableCatCronjob) {
         helpers.startCatCronjob(client);

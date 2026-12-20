@@ -1,4 +1,5 @@
 import db from "../dbManager";
+import { isInFuture, isRealCalendarDate, toDateString } from "../birthdays";
 import { Client, ChatInputCommandInteraction, MessageFlags, SlashCommandBuilder } from "discord.js";
  
 export const data = new SlashCommandBuilder()
@@ -76,30 +77,6 @@ export const data = new SlashCommandBuilder()
         )
     );
  
-const HOUR_MS = 60 * 60 * 1000;
- 
-/**
- * True only if year/month/day is a real calendar date (rejects e.g. Feb 31, Feb 29 in a
- * non-leap year). Uses UTC getters/setters only, so the server's local timezone is irrelevant.
- */
-function isRealCalendarDate(year: number, month: number, day: number): boolean {
-    const d = new Date(Date.UTC(year, month - 1, day));
-    return d.getUTCFullYear() === year && d.getUTCMonth() === month - 1 && d.getUTCDate() === day;
-}
- 
-/**
- * True if the given calendar date is after "today" as seen in the user's timezone.
- * Shifting the current instant by the user's offset and then reading UTC fields gives the
- * user's wall-clock date regardless of what timezone the server clock is set to.
- */
-function isInFuture(year: number, month: number, day: number, utcOffsetHours: number): boolean {
-    const userNow = new Date(Date.now() + utcOffsetHours * HOUR_MS);
-    const todayKey = Date.UTC(userNow.getUTCFullYear(), userNow.getUTCMonth(), userNow.getUTCDate());
-    return Date.UTC(year, month - 1, day) > todayKey;
-}
- 
-const pad = (n: number, width = 2) => String(n).padStart(width, "0");
- 
 // eslint-disable-next-line @typescript-eslint/no-unused-vars
 export async function execute(client: Client, interaction: ChatInputCommandInteraction) {
     const name = interaction.options.getString("first_name", true).trim();
@@ -136,8 +113,8 @@ export async function execute(client: Client, interaction: ChatInputCommandInter
  
     // Store a plain calendar date (YYYY-MM-DD) rather than Date#toString(), which embeds the
     // server's local timezone. The user's UTC offset is stored separately.
-    // Note: new Date("YYYY-MM-DD") parses as UTC midnight, so read it back with getUTC* methods.
-    const date = `${pad(year, 4)}-${pad(month)}-${pad(day)}`;
+    // Read it back with parseBirthdayDate(), which also understands the legacy format.
+    const date = toDateString(year, month, day);
  
     console.log(`Adding birthday [guildId: ${guild.id}, memberId: ${memberId}, utcOffset: ${offset}, date: ${date}]`);
  
