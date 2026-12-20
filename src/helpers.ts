@@ -1,4 +1,4 @@
-import { Client, Guild, TextChannel } from "discord.js";
+import { ChannelType, Client, Guild, TextChannel } from "discord.js";
 import cron from "node-cron";
 import axios from "axios";
 
@@ -16,6 +16,15 @@ function getErrorMessage(error: unknown): string {
     }
   
     return msg;
+}
+
+/**
+ * The channel the bot uses for its announcements (birthdays, event notifications): the
+ * admin-defined system channel, otherwise the first text channel we can find.
+ */
+function getAnnouncementChannel(guild: Guild): TextChannel | undefined {
+    return guild.systemChannel ??
+        guild.channels.cache.find((c): c is TextChannel => c.type === ChannelType.GuildText);
 }
 
 function _findAndReplaceUrls(regex: RegExp, content: string, replacementUrl: string, targetKey: string) : string[] {
@@ -110,6 +119,7 @@ function injectEmbedNewlines(text: string) {
 
 export default {
     getErrorMessage,
+    getAnnouncementChannel,
     replaceAllSpecialUrls,
     startTwitchOnlineCronjob,
     startCatCronjob,

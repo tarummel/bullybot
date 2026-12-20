@@ -5,6 +5,7 @@ import { config } from "./config";
 import db from "./dbManager";
 import helpers from "./helpers";
 import { startBirthdayCronjob } from "./birthdays";
+import { startEventNotifications } from "./events";
 import { YoutubeManager } from "./youtubeManager";
 
 
@@ -17,6 +18,7 @@ const client = new Client({
         GatewayIntentBits.DirectMessages,
         GatewayIntentBits.MessageContent,
         GatewayIntentBits.GuildMembers,
+        GatewayIntentBits.GuildScheduledEvents,
     ],
     partials: [
         Partials.Message,
@@ -196,6 +198,9 @@ client.once(Events.ClientReady, async () => {
 
     if (config.enableBirthdayCronjob) {
         startBirthdayCronjob(client);
+    }
+    if (config.enableEventNotifications) {
+        await startEventNotifications(client);
     }
     if (config.enableCatCronjob) {
         helpers.startCatCronjob(client);
