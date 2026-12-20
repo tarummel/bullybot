@@ -1,7 +1,10 @@
-import { describe, expect, it } from "vitest";
+import { ActivityType, Client, PresenceUpdateStatus } from "discord.js";
+import { describe, expect, it, vi } from "vitest";
 import {
     decideRoleAction,
+    decideStatusAction,
     formatBirthdayDate,
+    formatBirthdayStatus,
     getLocalDate,
     isBirthdayToday,
     isInFuture,
@@ -9,6 +12,7 @@ import {
     isRealCalendarDate,
     parseBirthdayDate,
     toDateString,
+    updateBirthdayStatus,
 } from "../birthdays";
 
 // Build a UTC instant: utc(2026, 12, 31, 23, 59, 59)
@@ -340,5 +344,86 @@ describe("decideRoleAction", () => {
     it("does nothing when state already matches (no repeat announcements)", () => {
         expect(decideRoleAction(true, true)).toBe("none");
         expect(decideRoleAction(false, false)).toBe("none");
+    });
+});
+
+describe("formatBirthdayStatus", () => {
+    it("is null when nobody is celebrating", () => {
+        expect(formatBirthdayStatus([])).toBe(null);
+        expect(formatBirthdayStatus(["", "   "])).toBe(null);
+    });
+
+    it("names one person", () => {
+        expect(formatBirthdayStatus(["Taylor"])).toBe("Happy Birthday Taylor");
+    });
+
+    it("joins two or more people", () => {
+        expect(formatBirthdayStatus(["Ann", "Bob"])).toBe("Happy Birthday Ann & Bob");
+        expect(formatBirthdayStatus(["Ann", "Bob", "Cy"])).toBe("Happy Birthday Ann, Bob & Cy");
+    });
+
+    it("trims names and skips blank ones", () => {
+        expect(formatBirthdayStatus(["  Ann ", "", "Bob"])).toBe("Happy Birthday Ann & Bob");
+    });
+
+    it("stays within Discord's 128 character limit", () => {
+        const status = formatBirthdayStatus(["x".repeat(100), "y".repeat(100)]);
+        expect(status).not.toBe(null);
+        expect(status!.length).toBeLessThanOrEqual(128);
+    });
+});
+
+describe("decideStatusAction", () => {
+    it("sets the status when a birthday starts", () => {
+        expect(decideStatusAction("Happy Birthday Ann", null)).toBe("set");
+    });
+
+    it("updates the status when the set of people changes", () => {
+        expect(decideStatusAction("Happy Birthday Ann & Bob", "Happy Birthday Ann")).toBe("set");
+    });
+
+    it("clears the status once the birthday is over", () => {
+        expect(decideStatusAction(null, "Happy Birthday Ann")).toBe("clear");
+    });
+
+    it("does nothing when state already matches (no hourly re-sets, no wiping a /presence status)", () => {
+        expect(decideStatusAction("Happy Birthday Ann", "Happy Birthday Ann")).toBe("none");
+        expect(decideStatusAction(null, null)).toBe("none");
+    });
+});
+
+describe("updateBirthdayStatus", () => {
+    it("sets Online + a custom status on the birthday, then clears it afterwards", () => {
+        const setPresence = vi.fn();
+        const client = { user: { setPresence } } as unknown as Client;
+
+        // birthday starts
+        updateBirthdayStatus(client, ["Ann"]);
+        expect(setPresence).toHaveBeenCalledTimes(1);
+        expect(setPresence).toHaveBeenLastCalledWith({
+            status: PresenceUpdateStatus.Online,
+            activities: [{ name: "Custom Status", type: ActivityType.Custom, state: "Happy Birthday Ann" }],
+        });
+
+        // later hourly checks during the same birthday don't touch the presence again
+        updateBirthdayStatus(client, ["Ann"]);
+        expect(setPresence).toHaveBeenCalledTimes(1);
+
+        // birthday is over
+        updateBirthdayStatus(client, []);
+        expect(setPresence).toHaveBeenCalledTimes(2);
+        expect(setPresence).toHaveBeenLastCalledWith({
+            status: PresenceUpdateStatus.Online,
+            activities: [],
+        });
+
+        // nothing celebrating and nothing set by the bot: leave the presence alone
+        updateBirthdayStatus(client, []);
+        expect(setPresence).toHaveBeenCalledTimes(2);
+    });
+
+    it("does nothing if the client has no user yet", () => {
+        const client = { user: null } as unknown as Client;
+        expect(() => updateBirthdayStatus(client, ["Ann"])).not.toThrow();
     });
 });

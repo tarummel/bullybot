@@ -1,3 +1,4 @@
+import { ActivityType, ChannelType, Client, PresenceUpdateStatus, TextChannel } from "discord.js";
 import { Client } from "discord.js";
 import cron from "node-cron";
 import helpers from "./helpers";
@@ -146,6 +147,80 @@ export function decideRoleAction(isBirthday: boolean, hasRole: boolean): RoleAct
     return "none";
 }
 
+// ---- Bot status (pure)
+
+// Discord caps a custom status at 128 characters
+const MAX_STATUS_LENGTH = 128;
+
+/**
+ * The custom status text for whoever is celebrating right now, or null if nobody is.
+ * "Happy Birthday Ann", "Happy Birthday Ann & Bob", "Happy Birthday Ann, Bob & Cy".
+ */
+export function formatBirthdayStatus(names: string[]): string | null {
+    const cleaned = names.map(n => n.trim()).filter(n => n.length > 0);
+    if (cleaned.length === 0) {
+        return null;
+    }
+
+    let who: string;
+    if (cleaned.length === 1) {
+        who = cleaned[0];
+    } else {
+        who = `${cleaned.slice(0, -1).join(", ")} & ${cleaned[cleaned.length - 1]}`;
+    }
+
+    const status = `Happy Birthday ${who}`;
+    return status.length > MAX_STATUS_LENGTH ? `${status.slice(0, MAX_STATUS_LENGTH - 1)}…` : status;
+}
+
+export type StatusAction = "set" | "clear" | "none";
+
+/**
+ * What to do with the bot's status, given the status it should show now and the birthday status
+ * this bot last set. Only a status the bot set itself is ever cleared, so a status someone chose
+ * with /presence isn't wiped every hour. Pure so it can be tested without Discord.
+ */
+export function decideStatusAction(desired: string | null, current: string | null): StatusAction {
+    if (desired === current) {
+        return "none";
+    }
+    return desired === null ? "clear" : "set";
+}
+
+// The birthday status the bot is currently showing (null = none). In memory only: Discord drops a
+// bot's presence when it disconnects, so after a restart the next hourly check simply sets it again.
+let activeBirthdayStatus: string | null = null;
+
+/** Sets the status to Online + a custom "Happy Birthday ..." status, or clears it when nobody is celebrating. */
+export function updateBirthdayStatus(client: Client, names: string[]) {
+    if (!client.user) {
+        return;
+    }
+
+    const desired = formatBirthdayStatus(names);
+    const action = decideStatusAction(desired, activeBirthdayStatus);
+
+    if (action === "set" && desired) {
+        console.log("Setting birthday status:", desired);
+        client.user.setPresence({
+            status: PresenceUpdateStatus.Online,
+            activities: [{
+                name: "Custom Status", // required by the API, but Discord displays `state` for custom activities
+                type: ActivityType.Custom,
+                state: desired,
+            }],
+        });
+        activeBirthdayStatus = desired;
+    } else if (action === "clear") {
+        console.log("Clearing birthday status");
+        client.user.setPresence({
+            status: PresenceUpdateStatus.Online,
+            activities: [],
+        });
+        activeBirthdayStatus = null;
+    }
+}
+
 // ---- Cronjob
 
 // separate out birthday logic from cronjob for testing
@@ -172,6 +247,9 @@ export async function doBirthdayCheck(client: Client, utcNow: Date = new Date())
         return;
     }
 
+    // Discord handles ("@person") of everyone whose birthday it is right now, for the bot's status
+    const celebrating: string[] = [];
+
     for (const b of Object.values(db.getBirthdays() ?? {})) {
         try {
             if (!parseBirthdayDate(b.date)) {
@@ -185,8 +263,14 @@ export async function doBirthdayCheck(client: Client, utcNow: Date = new Date())
                 continue;
             }
 
+            const isBirthday = isBirthdayToday(b, utcNow);
+            if (isBirthday) {
+                // before the role/announcement below, so a failure there doesn't drop them from the status
+                celebrating.push(`@${member.user.username}`);
+            }
+
             const action = decideRoleAction(
-                isBirthdayToday(b, utcNow),
+                isBirthday,
                 member.roles.cache.has(birthdayRole.id),
             );
 
@@ -206,6 +290,9 @@ export async function doBirthdayCheck(client: Client, utcNow: Date = new Date())
             console.error(helpers.getErrorMessage(error));
         }
     }
+
+    // Online + "Happy Birthday ..." while anyone is celebrating; cleared once they all are done
+    updateBirthdayStatus(client, celebrating);
 }
 
 export function startBirthdayCronjob(client: Client) {
