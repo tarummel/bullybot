@@ -1,15 +1,7 @@
-import { describe, it } from "node:test";
-import assert from "node:assert/strict";
+import { describe, expect, it } from "vitest";
 import type { Client, Guild, GuildScheduledEvent } from "discord.js";
-
-// events.ts pulls in config at import time, so give it harmless values first.
-// require() (not import) so this runs before the module loads instead of being hoisted above it.
-process.env.NODE_ENV = "development";
-process.env.DISCORD_TOKEN = "test";
-process.env.APPLICATION_ID = "test";
-process.env.DB_PATH = "../db.json";
-
-const {
+// events.ts pulls in config at import time; src/tests/setup.ts (a vitest setupFile) sets the env vars it needs first.
+import {
     EVENT_CHECK_INTERVAL_MINUTES,
     EventNotifier,
     REMINDER_GRACE_MS,
@@ -19,8 +11,7 @@ const {
     formatReminderText,
     formatStartText,
     minutesUntil,
-    // eslint-disable-next-line @typescript-eslint/no-require-imports -- must run after the env vars above are set; an import would be hoisted above them
-} = require("../events") as typeof import("../events");
+} from "../events";
 
 const MINUTE = 60 * 1000;
 const HOUR = 60 * MINUTE;
@@ -31,90 +22,90 @@ const WITHOUT_REMINDER = { enableReminder: false, leadMinutes: 30 };
 
 describe("decideEventAction", () => {
     it("does nothing while the reminder is still far off", () => {
-        assert.equal(decideEventAction(START, START - 2 * HOUR, WITH_REMINDER), "none");
-        assert.equal(decideEventAction(START, START - 30 * MINUTE - 1, WITH_REMINDER), "none");
+        expect(decideEventAction(START, START - 2 * HOUR, WITH_REMINDER)).toBe("none");
+        expect(decideEventAction(START, START - 30 * MINUTE - 1, WITH_REMINDER)).toBe("none");
     });
 
     it("reminds from the lead time on", () => {
-        assert.equal(decideEventAction(START, START - 30 * MINUTE, WITH_REMINDER), "remind");
-        assert.equal(decideEventAction(START, START - 29 * MINUTE, WITH_REMINDER), "remind");
+        expect(decideEventAction(START, START - 30 * MINUTE, WITH_REMINDER)).toBe("remind");
+        expect(decideEventAction(START, START - 29 * MINUTE, WITH_REMINDER)).toBe("remind");
     });
 
     it("honors a custom lead time", () => {
-        assert.equal(decideEventAction(START, START - 10 * MINUTE, { enableReminder: true, leadMinutes: 10 }), "remind");
-        assert.equal(decideEventAction(START, START - 30 * MINUTE, { enableReminder: true, leadMinutes: 10 }), "none");
+        expect(decideEventAction(START, START - 10 * MINUTE, { enableReminder: true, leadMinutes: 10 })).toBe("remind");
+        expect(decideEventAction(START, START - 30 * MINUTE, { enableReminder: true, leadMinutes: 10 })).toBe("none");
     });
 
     it("still reminds when a check is late, but not once the grace period is over", () => {
-        assert.equal(decideEventAction(START, START - 30 * MINUTE + REMINDER_GRACE_MS, WITH_REMINDER), "remind");
-        assert.equal(decideEventAction(START, START - 30 * MINUTE + REMINDER_GRACE_MS + 1, WITH_REMINDER), "none");
-        assert.equal(decideEventAction(START, START - 5 * MINUTE, WITH_REMINDER), "none");
+        expect(decideEventAction(START, START - 30 * MINUTE + REMINDER_GRACE_MS, WITH_REMINDER)).toBe("remind");
+        expect(decideEventAction(START, START - 30 * MINUTE + REMINDER_GRACE_MS + 1, WITH_REMINDER)).toBe("none");
+        expect(decideEventAction(START, START - 5 * MINUTE, WITH_REMINDER)).toBe("none");
     });
 
     it("never reminds when the reminder is off", () => {
-        assert.equal(decideEventAction(START, START - 30 * MINUTE, WITHOUT_REMINDER), "none");
+        expect(decideEventAction(START, START - 30 * MINUTE, WITHOUT_REMINDER)).toBe("none");
     });
 
     it("starts from the start time on, but not long after", () => {
-        assert.equal(decideEventAction(START, START, WITHOUT_REMINDER), "start");
-        assert.equal(decideEventAction(START, START + START_GRACE_MS, WITHOUT_REMINDER), "start");
-        assert.equal(decideEventAction(START, START + START_GRACE_MS + 1, WITHOUT_REMINDER), "none");
+        expect(decideEventAction(START, START, WITHOUT_REMINDER)).toBe("start");
+        expect(decideEventAction(START, START + START_GRACE_MS, WITHOUT_REMINDER)).toBe("start");
+        expect(decideEventAction(START, START + START_GRACE_MS + 1, WITHOUT_REMINDER)).toBe("none");
     });
 
     it("prefers the start over a reminder once the start time has been reached", () => {
-        assert.equal(decideEventAction(START, START, { enableReminder: true, leadMinutes: 1 }), "start");
-        assert.equal(decideEventAction(START, START + MINUTE, WITH_REMINDER), "start");
+        expect(decideEventAction(START, START, { enableReminder: true, leadMinutes: 1 })).toBe("start");
+        expect(decideEventAction(START, START + MINUTE, WITH_REMINDER)).toBe("start");
     });
 
     it("covers a whole check interval, so no tick can miss a window", () => {
-        assert.ok(REMINDER_GRACE_MS > EVENT_CHECK_INTERVAL_MINUTES * MINUTE);
-        assert.ok(START_GRACE_MS > EVENT_CHECK_INTERVAL_MINUTES * MINUTE);
+        expect(REMINDER_GRACE_MS).toBeGreaterThan(EVENT_CHECK_INTERVAL_MINUTES * MINUTE);
+        expect(START_GRACE_MS).toBeGreaterThan(EVENT_CHECK_INTERVAL_MINUTES * MINUTE);
     });
 });
 
 describe("minutesUntil", () => {
     it("rounds to the nearest minute and never goes below 1", () => {
-        assert.equal(minutesUntil(START, START - 30 * MINUTE), 30);
-        assert.equal(minutesUntil(START, START - 27 * MINUTE - 20 * 1000), 27);
-        assert.equal(minutesUntil(START, START - 10 * 1000), 1);
+        expect(minutesUntil(START, START - 30 * MINUTE)).toBe(30);
+        expect(minutesUntil(START, START - 27 * MINUTE - 20 * 1000)).toBe(27);
+        expect(minutesUntil(START, START - 10 * 1000)).toBe(1);
     });
 });
 
 describe("message text", () => {
     it("matches the requested reminder wording", () => {
-        assert.equal(formatReminderText("Movie Night", 30), "The Movie Night event will start in 30 minutes!");
+        expect(formatReminderText("Movie Night", 30)).toBe("The Movie Night event will start in 30 minutes!");
     });
 
     it("uses the singular for one minute", () => {
-        assert.equal(formatReminderText("Movie Night", 1), "The Movie Night event will start in 1 minute!");
+        expect(formatReminderText("Movie Night", 1)).toBe("The Movie Night event will start in 1 minute!");
     });
 
     it("has a start message", () => {
-        assert.equal(formatStartText("Movie Night"), "The Movie Night event is starting now!");
+        expect(formatStartText("Movie Night")).toBe("The Movie Night event is starting now!");
     });
 });
 
 describe("buildPingMessages", () => {
     it("puts everyone in one message when it fits", () => {
         const messages = buildPingMessages("Hello!", ["1", "22", "333"]);
-        assert.deepEqual(messages, [{ content: "Hello! <@1> <@22> <@333>", userIds: ["1", "22", "333"] }]);
+        expect(messages).toStrictEqual([{ content: "Hello! <@1> <@22> <@333>", userIds: ["1", "22", "333"] }]);
     });
 
     it("splits into several messages under the 2000 character limit and loses nobody", () => {
         const ids = Array.from({ length: 300 }, (_, i) => `10000000000000${String(i).padStart(5, "0")}`);
         const messages = buildPingMessages("The Big event will start in 30 minutes!", ids);
 
-        assert.ok(messages.length > 1);
+        expect(messages.length).toBeGreaterThan(1);
         for (const m of messages) {
-            assert.ok(m.content.length <= 2000, `message of ${m.content.length} chars`);
-            assert.ok(m.userIds.length <= 100, "allowedMentions.users is capped at 100");
+            expect(m.content.length, `message of ${m.content.length} chars`).toBeLessThanOrEqual(2000);
+            expect(m.userIds.length, "allowedMentions.users is capped at 100").toBeLessThanOrEqual(100);
         }
-        assert.ok(messages[0].content.startsWith("The Big event"));
-        assert.ok(!messages[1].content.startsWith("The Big event"));
-        assert.deepEqual(messages.flatMap(m => m.userIds), ids);
+        expect(messages[0].content.startsWith("The Big event")).toBe(true);
+        expect(messages[1].content.startsWith("The Big event")).toBe(false);
+        expect(messages.flatMap(m => m.userIds)).toStrictEqual(ids);
         for (const m of messages) {
             for (const id of m.userIds) {
-                assert.ok(m.content.includes(`<@${id}>`));
+                expect(m.content.includes(`<@${id}>`)).toBe(true);
             }
         }
     });
@@ -227,8 +218,8 @@ describe("EventNotifier", () => {
 
         await notifier.syncGuild(guild);
 
-        assert.equal(notifier.trackedCount, 1);
-        assert.equal(sent.length, 0);
+        expect(notifier.trackedCount).toBe(1);
+        expect(sent.length).toBe(0);
     });
 
     it("sends the reminder at the lead time and the start ping at the start time, each once", async () => {
@@ -237,24 +228,24 @@ describe("EventNotifier", () => {
         await notifier.syncGuild(guild);
 
         await runTicks(clock, notifier, START - 30 * MINUTE - 1);
-        assert.equal(sent.length, 0);
+        expect(sent.length).toBe(0);
 
         await runTicks(clock, notifier, START - 30 * MINUTE);
-        assert.equal(sent.length, 1);
-        assert.equal(sent[0].content, "The Movie Night event will start in 30 minutes! <@111> <@222> <@333>");
-        assert.deepEqual(sent[0].allowedMentions, { parse: [], users: ["111", "222", "333"] });
-        assert.deepEqual(event.setStatusCalls, []);
+        expect(sent.length).toBe(1);
+        expect(sent[0].content).toBe("The Movie Night event will start in 30 minutes! <@111> <@222> <@333>");
+        expect(sent[0].allowedMentions).toStrictEqual({ parse: [], users: ["111", "222", "333"] });
+        expect(event.setStatusCalls).toStrictEqual([]);
 
         await runTicks(clock, notifier, START - 1);
-        assert.equal(sent.length, 1);
+        expect(sent.length).toBe(1);
 
         await runTicks(clock, notifier, START);
-        assert.deepEqual(event.setStatusCalls, [ACTIVE]);
-        assert.equal(sent.length, 2);
-        assert.equal(sent[1].content, "The Movie Night event is starting now! <@111> <@222> <@333>");
+        expect(event.setStatusCalls).toStrictEqual([ACTIVE]);
+        expect(sent.length).toBe(2);
+        expect(sent[1].content).toBe("The Movie Night event is starting now! <@111> <@222> <@333>");
 
         await runTicks(clock, notifier, START + DAY);
-        assert.equal(sent.length, 2);
+        expect(sent.length).toBe(2);
     });
 
     it("acts at the first check after an event time that isn't on a minute mark", async () => {
@@ -264,16 +255,16 @@ describe("EventNotifier", () => {
         await notifier.syncGuild(guild);
 
         await runTicks(clock, notifier, startMs - 30 * MINUTE + MINUTE); // up to 19:38:20
-        assert.equal(sent.length, 1); // the 19:38 check
-        assert.ok(sent[0].content.startsWith("The Movie Night event will start in 29 minutes!")); // 29m20s left at 19:38
+        expect(sent.length).toBe(1); // the 19:38 check
+        expect(sent[0].content.startsWith("The Movie Night event will start in 29 minutes!")).toBe(true); // 29m20s left at 19:38
 
         await runTicks(clock, notifier, startMs - 1);
-        assert.equal(sent.length, 1);
+        expect(sent.length).toBe(1);
 
         await runTicks(clock, notifier, startMs + MINUTE); // the 20:08 check
-        assert.equal(sent.length, 2);
-        assert.ok(sent[1].content.includes("is starting now"));
-        assert.deepEqual(event.setStatusCalls, [ACTIVE]);
+        expect(sent.length).toBe(2);
+        expect(sent[1].content.includes("is starting now")).toBe(true);
+        expect(event.setStatusCalls).toStrictEqual([ACTIVE]);
     });
 
     it("skips the reminder when the reminder flag is off", async () => {
@@ -283,8 +274,8 @@ describe("EventNotifier", () => {
 
         await runTicks(clock, notifier, START);
 
-        assert.equal(sent.length, 1);
-        assert.ok(sent[0].content.includes("is starting now"));
+        expect(sent.length).toBe(1);
+        expect(sent[0].content.includes("is starting now")).toBe(true);
     });
 
     it("only sends the start ping for an event created inside the lead window", async () => {
@@ -294,20 +285,20 @@ describe("EventNotifier", () => {
 
         await runTicks(clock, notifier, START);
 
-        assert.equal(sent.length, 1);
-        assert.ok(sent[0].content.includes("is starting now"));
+        expect(sent.length).toBe(1);
+        expect(sent[0].content.includes("is starting now")).toBe(true);
     });
 
     it("picks up an event created later through track()", async () => {
         const { notifier, clock, sent, track, onDiscord } = setup([]);
-        assert.equal(notifier.trackedCount, 0);
+        expect(notifier.trackedCount).toBe(0);
 
         const created = new FakeEvent({ id: "new", startMs: START });
         onDiscord.set(created.id, created);
         track(created);
         await runTicks(clock, notifier, START);
 
-        assert.equal(sent.length, 2);
+        expect(sent.length).toBe(2);
     });
 
     it("follows a changed start time", async () => {
@@ -317,15 +308,15 @@ describe("EventNotifier", () => {
 
         event.scheduledStartTimestamp = START + HOUR;
         track(event);
-        assert.equal(notifier.trackedCount, 1);
+        expect(notifier.trackedCount).toBe(1);
 
         await runTicks(clock, notifier, START + 30 * MINUTE);
-        assert.equal(sent.length, 1); // only the new reminder (at START + 30 min), nothing at the old times
-        assert.ok(sent[0].content.includes("will start in 30 minutes"));
+        expect(sent.length).toBe(1); // only the new reminder (at START + 30 min), nothing at the old times
+        expect(sent[0].content.includes("will start in 30 minutes")).toBe(true);
 
         await runTicks(clock, notifier, START + HOUR);
-        assert.equal(sent.length, 2);
-        assert.ok(sent[1].content.includes("is starting now"));
+        expect(sent.length).toBe(2);
+        expect(sent[1].content.includes("is starting now")).toBe(true);
     });
 
     it("does not repeat a ping when an event is edited without changing its time", async () => {
@@ -334,15 +325,15 @@ describe("EventNotifier", () => {
         await notifier.syncGuild(guild);
 
         await runTicks(clock, notifier, START - 30 * MINUTE);
-        assert.equal(sent.length, 1);
+        expect(sent.length).toBe(1);
 
         event.name = "Renamed";
         track(event); // e.g. a rename, or a resync after a reconnect
         await notifier.syncGuild(guild);
         await runTicks(clock, notifier, START);
 
-        assert.equal(sent.length, 2);
-        assert.ok(sent[1].content.startsWith("The Renamed event is starting now"));
+        expect(sent.length).toBe(2);
+        expect(sent[1].content.startsWith("The Renamed event is starting now")).toBe(true);
     });
 
     it("stops watching an event that is deleted", async () => {
@@ -351,10 +342,10 @@ describe("EventNotifier", () => {
         await notifier.syncGuild(guild);
 
         notifier.untrack("a");
-        assert.equal(notifier.trackedCount, 0);
+        expect(notifier.trackedCount).toBe(0);
         await runTicks(clock, notifier, START + HOUR);
 
-        assert.equal(sent.length, 0);
+        expect(sent.length).toBe(0);
     });
 
     it("stops watching an event that is cancelled or started by hand", async () => {
@@ -364,10 +355,10 @@ describe("EventNotifier", () => {
 
         event.status = CANCELED;
         track(event);
-        assert.equal(notifier.trackedCount, 0);
+        expect(notifier.trackedCount).toBe(0);
         await runTicks(clock, notifier, START + HOUR);
 
-        assert.equal(sent.length, 0);
+        expect(sent.length).toBe(0);
     });
 
     it("checks Discord before acting and skips an event cancelled without us hearing about it", async () => {
@@ -378,9 +369,9 @@ describe("EventNotifier", () => {
         event.status = CANCELED; // no update reached the notifier
         await runTicks(clock, notifier, START);
 
-        assert.equal(sent.length, 0);
-        assert.deepEqual(event.setStatusCalls, []);
-        assert.equal(notifier.trackedCount, 0); // and it noticed
+        expect(sent.length).toBe(0);
+        expect(event.setStatusCalls).toStrictEqual([]);
+        expect(notifier.trackedCount).toBe(0); // and it noticed
     });
 
     it("skips an event deleted without us hearing about it", async () => {
@@ -391,7 +382,7 @@ describe("EventNotifier", () => {
         onDiscord.delete("a");
         await runTicks(clock, notifier, START);
 
-        assert.equal(sent.length, 0);
+        expect(sent.length).toBe(0);
     });
 
     it("drops events that no longer exist on Discord when resyncing", async () => {
@@ -400,12 +391,12 @@ describe("EventNotifier", () => {
             new FakeEvent({ id: "b", startMs: START + HOUR }),
         ]);
         await notifier.syncGuild(guild);
-        assert.equal(notifier.trackedCount, 2);
+        expect(notifier.trackedCount).toBe(2);
 
         onDiscord.delete("a");
         await notifier.syncGuild(guild);
 
-        assert.equal(notifier.trackedCount, 1);
+        expect(notifier.trackedCount).toBe(1);
     });
 
     it("still pings when starting the event fails", async () => {
@@ -416,7 +407,7 @@ describe("EventNotifier", () => {
 
         await runTicks(clock, notifier, START);
 
-        assert.equal(sent.length, 1);
+        expect(sent.length).toBe(1);
     });
 
     it("sends nothing when nobody is interested, but still starts the event", async () => {
@@ -426,8 +417,8 @@ describe("EventNotifier", () => {
 
         await runTicks(clock, notifier, START);
 
-        assert.equal(sent.length, 0);
-        assert.deepEqual(event.setStatusCalls, [ACTIVE]);
+        expect(sent.length).toBe(0);
+        expect(event.setStatusCalls).toStrictEqual([ACTIVE]);
     });
 
     it("never lets an event name ping @everyone", async () => {
@@ -437,9 +428,9 @@ describe("EventNotifier", () => {
 
         await runTicks(clock, notifier, START);
 
-        assert.equal(sent.length, 1);
-        assert.deepEqual(sent[0].allowedMentions.parse, []);
-        assert.deepEqual(sent[0].allowedMentions.users, ["111", "222", "333"]);
+        expect(sent.length).toBe(1);
+        expect(sent[0].allowedMentions.parse).toStrictEqual([]);
+        expect(sent[0].allowedMentions.users).toStrictEqual(["111", "222", "333"]);
     });
 
     it("leaves events that are far from starting alone, however many checks run", async () => {
@@ -449,19 +440,19 @@ describe("EventNotifier", () => {
 
         await runTicks(clock, notifier, START + 2 * DAY);
 
-        assert.equal(sent.length, 0);
-        assert.equal(notifier.trackedCount, 1);
+        expect(sent.length).toBe(0);
+        expect(notifier.trackedCount).toBe(1);
     });
 
     it("forgets events once they are too far in the past to announce", async () => {
         const event = new FakeEvent({ id: "a", startMs: START });
         const { notifier, clock, guild } = setup([event], WITH_REMINDER, START + HOUR);
         await notifier.syncGuild(guild);
-        assert.equal(notifier.trackedCount, 1);
+        expect(notifier.trackedCount).toBe(1);
 
         await runTicks(clock, notifier, START + HOUR + 5 * MINUTE);
 
-        assert.equal(notifier.trackedCount, 0);
+        expect(notifier.trackedCount).toBe(0);
     });
 
     it("keeps events of other guilds when one guild is untracked", async () => {
@@ -470,10 +461,10 @@ describe("EventNotifier", () => {
         const other = new FakeEvent({ id: "z", startMs: START });
         other.guildId = "guild2";
         track(other);
-        assert.equal(notifier.trackedCount, 2);
+        expect(notifier.trackedCount).toBe(2);
 
         notifier.untrackGuild("guild2");
 
-        assert.equal(notifier.trackedCount, 1);
+        expect(notifier.trackedCount).toBe(1);
     });
 });
