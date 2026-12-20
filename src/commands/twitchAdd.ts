@@ -1,5 +1,4 @@
 import { Client, ChatInputCommandInteraction, SlashCommandBuilder } from "discord.js";
-import db from "../dbManager";
 
 
 const USERNAME_OPTION = "username";

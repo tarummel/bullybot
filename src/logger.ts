@@ -12,7 +12,9 @@ const CONSOLE_COLORS = {
     "WHITE": "\x1b[37m",
 };
 
-const LOG_LEVEL_COLORS = {
+type LogLevel = "log" | "warn" | "error";
+
+const LOG_LEVEL_COLORS: Record<LogLevel, string> = {
     "log": CONSOLE_COLORS.GREEN,
     "warn": CONSOLE_COLORS.YELLOW,
     "error": CONSOLE_COLORS.RED,
@@ -23,23 +25,18 @@ function generateTimestamp(): string {
     return date.toLocaleString("en-US", { timeZoneName: "short" });
 }
 
-function prefix(level: string): Array<string> {
-    // @ts-ignore
+function prefix(level: LogLevel): string[] {
     return [ `${LOG_LEVEL_COLORS[level]}[${generateTimestamp()}] [${level}]${CONSOLE_COLORS["RESET"]}` ];
 }
 
-function formattedMessage(args: IArguments, level: string): Array<string> {
-    // IArguments are like arrays but less useful
-    const arrgs = Array.prototype.slice.call(args);
-    return prefix(level).concat(arrgs);
+function formattedMessage(args: unknown[], level: LogLevel): unknown[] {
+    return [...prefix(level), ...args];
 }
 
 // Override default console logger methods to include a timestamp prefix
-// formatted message has to be an Array of strings
-// "arguments" is a special, reserved javascript thing
-["log", "warn", "error"].forEach((level: string): void => {
-    // @ts-ignore
-    console[level] = function () {
-        log.apply(console, formattedMessage(arguments, level));
+const LOG_LEVELS: LogLevel[] = ["log", "warn", "error"];
+LOG_LEVELS.forEach((level) => {
+    console[level] = function (...args: unknown[]) {
+        log.apply(console, formattedMessage(args, level));
     };
 });

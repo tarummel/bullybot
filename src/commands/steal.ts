@@ -1,4 +1,4 @@
-import { Client, ChatInputCommandInteraction, Emoji, SlashCommandBuilder } from "discord.js";
+import { Client, ChatInputCommandInteraction, SlashCommandBuilder } from "discord.js";
 
 
 const OPTION_NAME = "emoji";
@@ -25,7 +25,7 @@ export async function execute(client: Client, interaction: ChatInputCommandInter
 
     // format as <[flag]:[name]:[id]>
     const discordEmoji = interaction.options.get(OPTION_NAME)?.value as string;
-    const [flag, name, id] = discordEmoji.slice(1, -1)?.split(":");
+    const [flag, name, id] = discordEmoji.slice(1, -1).split(":");
 
     guild.emojis.create({ attachment: `https://cdn.discordapp.com/emojis/${id}`, name })
         .then((emoji) => {

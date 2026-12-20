@@ -1,10 +1,11 @@
-import { Client, Events, GatewayDispatchEvents, GatewayVoiceServerUpdateDispatchData, GatewayVoiceStateUpdate, GatewayVoiceStateUpdateDispatchData, Guild, Snowflake, Status, VoiceBasedChannel, VoiceChannel } from "discord.js";
+import { Client, Events, GatewayDispatchEvents, GatewayVoiceServerUpdateDispatchData, GatewayVoiceStateUpdateDispatchData, Guild, Snowflake, Status, VoiceBasedChannel, VoiceChannel } from "discord.js";
 import { joinVoiceChannel, DiscordGatewayAdapterLibraryMethods, DiscordGatewayAdapterCreator, entersState, VoiceConnectionStatus, VoiceConnection, StreamType, createAudioResource, createAudioPlayer, AudioPlayerStatus, AudioPlayer } from "@discordjs/voice";
 import ytdl from "@distube/ytdl-core";
 import helpers from "./helpers";
 import axios from "axios";
 import { config } from "./config";
 
+// eslint-disable-next-line @typescript-eslint/no-unused-vars -- for the queue limit that is commented out in addToQueue()
 const MAX_QUEUED_VIDEOS = 20;
 const IDLE_TIMEOUT = 15 * 60 * 1000;
 
@@ -366,9 +367,9 @@ class YoutubeManagerSingleton {
     }
 
     _getOrCreateQueue(guildId: string): GuildQueue {
-        if (queues.has(guildId)) {
-            // @ts-ignore
-            return queues.get(guildId);
+        const existingQueue = queues.get(guildId);
+        if (existingQueue) {
+            return existingQueue;
         }
 
         const newQueue: GuildQueue = {
@@ -412,7 +413,7 @@ class YoutubeManagerSingleton {
 
         client.ws.on(GatewayDispatchEvents.VoiceStateUpdate, (payload: GatewayVoiceStateUpdateDispatchData) => {
             if (payload.guild_id && payload.session_id && payload.user_id === client.user?.id) {
-                // @ts-ignore object types already match here? 
+                // @ts-expect-error: discord.js and @discordjs/voice resolve different copies of discord-api-types, so the payload types differ
                 adapters.get(payload.guild_id)?.onVoiceStateUpdate(payload);
             }
         });

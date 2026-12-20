@@ -1,4 +1,4 @@
-import { ChannelType, Client, Guild, TextChannel } from "discord.js";
+import { Client, Guild, TextChannel } from "discord.js";
 import cron from "node-cron";
 import axios from "axios";
 
@@ -68,12 +68,12 @@ function replaceAllSpecialUrls(messageContent: string): string[] {
 }
 
 
-function startTwitchOnlineCronjob(client: Client) {
+function startTwitchOnlineCronjob() {
     console.log("Enabling Twitch status cronjob");
     cron.schedule("*/1 * * * *", async () => {
         const nickname = "keychaindasdada";
         try {
-            const response = await axios.request({
+            await axios.request({
                 method: "HEAD",
                 url: `https://static-cdn.jtvnw.net/previews-ttv/live_user_${nickname}-1x1.jpg`,
                 maxRedirects: 0,

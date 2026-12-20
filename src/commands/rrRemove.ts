@@ -3,7 +3,6 @@ import db from "../dbManager";
 
 const TARGET_OPTION = "target";
 const EMOJI_OPTION = "emoji";
-const ROLE_OPTION = "role";
 
 export const data = new SlashCommandBuilder()
     .setName("rr_remove")

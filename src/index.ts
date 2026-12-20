@@ -201,7 +201,7 @@ client.once(Events.ClientReady, async () => {
         helpers.startCatCronjob(client);
     }
     if (config.enableTwitchCronjob) {
-        helpers.startTwitchOnlineCronjob(client);    
+        helpers.startTwitchOnlineCronjob();
     }
 });
 
@@ -217,6 +217,7 @@ client.on(Events.ShardDisconnect, async () => {
 });
 
 async function main() {
+    // eslint-disable-next-line @typescript-eslint/no-require-imports -- loaded here, after the other modules, so it only patches console at startup
     require("./logger");
     clientConnect();
 }

@@ -31,6 +31,6 @@ export async function execute(client: Client, interaction: CommandInteraction) {
         content: "Joining...",
         allowedMentions: { repliedUser: false },
     });
-    // @ts-expect-error: 
+    // @ts-expect-error: VoiceBasedChannel may be a StageChannel, but join() takes a VoiceChannel
     YoutubeManager.join(guild.id, voiceChannel);
 }

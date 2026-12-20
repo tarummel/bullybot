@@ -1,4 +1,4 @@
-import {  Client, ColorResolvable, ChatInputCommandInteraction, EmbedBuilder, PartialGroupDMChannel, SlashCommandBuilder, TextBasedChannel, TextChannel } from "discord.js";
+import {  Client, ColorResolvable, ChatInputCommandInteraction, EmbedBuilder, SlashCommandBuilder, TextChannel } from "discord.js";
 import db from "../dbManager";
 import helpers from "../helpers";
 
@@ -42,7 +42,7 @@ export async function execute(client: Client, interaction: ChatInputCommandInter
         .setDescription(multilineDesc);
     try {
         embed.setColor(color);
-    } catch (e: unknown) {
+    } catch {
         embed.setColor(0xFFFFFF);
     }
 
@@ -56,7 +56,7 @@ export async function execute(client: Client, interaction: ChatInputCommandInter
     let rr = null;
     try {
         rr = await channel.send({ embeds: [embed] });
-    } catch (e: any) {
+    } catch {
         await interaction.reply({ content: "Something went wrong. Try redo-ing that command again (try up-arrow key to preview history)", ephemeral: true });
         console.error(`Something went wrong responding to ${channel.name}`);
         return;
